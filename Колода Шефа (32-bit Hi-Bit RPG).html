@@ -1,0 +1,2782 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Колода Шефа — 32-bit Кулинарная RPG</title>
+
+  <!-- PWA / Home Screen Meta -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Колода Шефа" />
+  <meta name="theme-color" content="#E57A25" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' shape-rendering='crispEdges'><rect width='32' height='32' fill='%23E57A25'/><rect x='2' y='2' width='28' height='28' fill='%23F8C957'/><rect x='4' y='4' width='24' height='24' fill='%23FFF7DF'/><rect x='8' y='14' width='16' height='10' fill='%233D1E0D'/><rect x='10' y='16' width='12' height='6' fill='%23D9562E'/><rect x='11' y='17' width='4' height='2' fill='%23F8C957'/><rect x='12' y='7' width='2' height='4' fill='%23E57A25'/><rect x='18' y='6' width='2' height='5' fill='%23E57A25'/></svg>" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Pixel Fonts with Cyrillic Support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            pixel: ['"Press Start 2P"', 'monospace'],
+            body: ['"Pixelify Sans"', 'sans-serif'],
+          },
+          colors: {
+            honey: '#FFF2CC',
+            honeydeep: '#FDE09B',
+            cardbg: '#FFF9E8',
+            parchment: '#F9E6B3',
+            ink: '#3D1E0D',
+            inksoft: '#7A4624',
+            amberbit: '#F29F24',
+            orangebit: '#E57A25',
+            goldbit: '#F8C957',
+            terrabit: '#D14B28',
+            mintbit: '#47A876',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* =========================================================
+       32-BIT / 64-BIT HI-BIT PIXEL ART RPG THEME
+       ========================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #FFF2CC;
+      /* Subtle warm honey dithering & tabletop pattern */
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(248, 201, 87, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(229, 122, 37, 0.22) 0%, transparent 50%),
+        linear-gradient(45deg, rgba(242, 159, 36, 0.08) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(242, 159, 36, 0.08) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(242, 159, 36, 0.08) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(242, 159, 36, 0.08) 75%);
+      background-size: 100% 100%, 100% 100%, 16px 16px, 16px 16px, 16px 16px, 16px 16px;
+      background-position: 0 0, 0 0, 0 0, 0 8px, 8px -8px, -8px 0;
+      color: #3D1E0D;
+      font-family: 'Pixelify Sans', sans-serif;
+      overscroll-behavior-y: none;
+      overflow-x: hidden;
+    }
+
+    svg {
+      shape-rendering: crispEdges;
+      image-rendering: pixelated;
+    }
+
+    /* Background Pixel Fireflies Canvas */
+    #bg-particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2000;
+    }
+
+    /* Multi-layered 32-bit Pixel Panel */
+    .hibit-panel {
+      background: linear-gradient(180deg, #FFFDF5 0%, #FFF6DC 100%);
+      border: 3px solid #3D1E0D;
+      border-radius: 6px;
+      box-shadow:
+        inset 0 0 0 2px #F8C957,
+        inset 0 3px 0 2px rgba(255, 255, 255, 0.75),
+        inset 0 -3px 0 2px rgba(217, 138, 38, 0.25),
+        0 5px 0 #3D1E0D,
+        0 8px 16px rgba(61, 30, 13, 0.16);
+    }
+
+    .hibit-panel-sm {
+      background: linear-gradient(180deg, #FFFDF5 0%, #FFF4D4 100%);
+      border: 3px solid #3D1E0D;
+      border-radius: 5px;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.8),
+        0 3px 0 #3D1E0D;
+    }
+
+    /* Collectible 32-bit RPG Card (Step Card) */
+    .rpg-card-stage {
+      perspective: 1100px;
+    }
+
+    .rpg-card {
+      background: linear-gradient(165deg, #FFFDF6 0%, #FFF5D6 55%, #FCE6AE 100%);
+      border: 4px solid #3D1E0D;
+      border-radius: 10px;
+      box-shadow:
+        inset 0 0 0 3px #E59B2C,
+        inset 0 0 0 6px #FFF3C4,
+        inset 0 0 0 8px #5E3118,
+        0 8px 0 #3D1E0D,
+        0 14px 26px rgba(61, 30, 13, 0.25);
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+    }
+
+    /* Holographic Golden Foil Shine Sweep */
+    .rpg-card::after {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -130%;
+      width: 75%;
+      height: 180%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 248, 210, 0.08) 35%,
+        rgba(255, 232, 138, 0.55) 50%,
+        rgba(255, 255, 255, 0.65) 54%,
+        rgba(255, 232, 138, 0.1) 65%,
+        transparent 100%
+      );
+      transform: skewX(-18deg);
+      pointer-events: none;
+      z-index: 25;
+      opacity: 0;
+    }
+
+    .rpg-card.foil-sweep::after {
+      animation: foilSweep 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes foilSweep {
+      0%   { left: -120%; opacity: 0.9; }
+      100% { left: 150%; opacity: 0; }
+    }
+
+    /* Gold Corner Rivets */
+    .card-rivet {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: linear-gradient(135deg, #FFF3B0 0%, #F29F24 60%, #B86314 100%);
+      border: 2px solid #3D1E0D;
+      border-radius: 2px;
+      z-index: 12;
+      pointer-events: none;
+    }
+    .rivet-tl { top: 6px; left: 6px; }
+    .rivet-tr { top: 6px; right: 6px; }
+    .rivet-bl { bottom: 6px; left: 6px; }
+    .rivet-br { bottom: 6px; right: 6px; }
+
+    /* Tactile 32-bit Beveled Button */
+    .px-btn {
+      border: 3px solid #3D1E0D;
+      border-radius: 6px;
+      box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -3px 0 rgba(61, 30, 13, 0.22),
+        0 4px 0 #3D1E0D;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .px-btn:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+    .px-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -1px 0 rgba(61, 30, 13, 0.22),
+        0 1px 0 #3D1E0D;
+    }
+    .px-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: 0 2px 0 #3D1E0D;
+    }
+
+    /* Home Deck Card with Staggered Deal-in & Hover Lift */
+    .deck-card {
+      background: linear-gradient(180deg, #FFFDF5 0%, #FFF4D4 100%);
+      border: 3px solid #3D1E0D;
+      border-radius: 8px;
+      box-shadow:
+        inset 0 0 0 2px #F8C957,
+        0 5px 0 #3D1E0D,
+        0 8px 14px rgba(61, 30, 13, 0.14);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+      opacity: 0;
+      animation: dealCardIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .deck-card:hover {
+      transform: translateY(-3px) rotate(-0.4deg);
+      box-shadow:
+        inset 0 0 0 2px #F8C957,
+        0 8px 0 #3D1E0D,
+        0 14px 22px rgba(61, 30, 13, 0.2);
+    }
+    .deck-card:active {
+      transform: translateY(2px) scale(0.985);
+      box-shadow:
+        inset 0 0 0 2px #F8C957,
+        0 2px 0 #3D1E0D;
+    }
+
+    @keyframes dealCardIn {
+      0%   { opacity: 0; transform: translateY(22px) scale(0.92) rotate(-2deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+
+    /* 3D Step Card Flip/Slide Transitions */
+    @keyframes cardFlipNext {
+      0%   { opacity: 0; transform: translateX(46px) rotateY(-20deg) rotateZ(2deg) scale(0.94); }
+      100% { opacity: 1; transform: translateX(0) rotateY(0deg) rotateZ(0deg) scale(1); }
+    }
+    @keyframes cardFlipPrev {
+      0%   { opacity: 0; transform: translateX(-46px) rotateY(20deg) rotateZ(-2deg) scale(0.94); }
+      100% { opacity: 1; transform: translateX(0) rotateY(0deg) rotateZ(0deg) scale(1); }
+    }
+    .anim-next { animation: cardFlipNext 0.34s cubic-bezier(0.2, 0.9, 0.25, 1) forwards; }
+    .anim-prev { animation: cardFlipPrev 0.34s cubic-bezier(0.2, 0.9, 0.25, 1) forwards; }
+
+    /* Stove Level Medallion Heat Animations (IDEAL 0-1-2-3) */
+    .stove-medallion {
+      border: 3px solid #3D1E0D;
+      border-radius: 9999px;
+      box-shadow:
+        inset 0 3px 0 rgba(255, 255, 255, 0.45),
+        inset 0 -3px 0 rgba(61, 30, 13, 0.28),
+        0 4px 0 #3D1E0D;
+    }
+    .heat-1 {
+      animation: heatGlow1 2.4s ease-in-out infinite;
+    }
+    .heat-2 {
+      animation: heatGlow2 1.5s ease-in-out infinite;
+    }
+    .heat-3 {
+      animation: heatGlow3 0.85s ease-in-out infinite;
+    }
+
+    @keyframes heatGlow1 {
+      0%, 100% { box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), 0 4px 0 #3D1E0D, 0 0 8px rgba(248, 201, 87, 0.55); }
+      50%      { box-shadow: inset 0 3px 0 rgba(255,255,255,0.55), 0 4px 0 #3D1E0D, 0 0 16px rgba(248, 201, 87, 0.95); }
+    }
+    @keyframes heatGlow2 {
+      0%, 100% { transform: scale(1); box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), 0 4px 0 #3D1E0D, 0 0 10px rgba(229, 122, 37, 0.65); }
+      50%      { transform: scale(1.05); box-shadow: inset 0 3px 0 rgba(255,255,255,0.55), 0 4px 0 #3D1E0D, 0 0 22px rgba(229, 122, 37, 0.95); }
+    }
+    @keyframes heatGlow3 {
+      0%, 100% { transform: scale(1) rotate(0deg); box-shadow: inset 0 3px 0 rgba(255,255,255,0.5), 0 4px 0 #3D1E0D, 0 0 14px rgba(209, 75, 40, 0.8); }
+      25%      { transform: scale(1.07) rotate(-2deg); }
+      50%      { transform: scale(1.09) rotate(0deg); box-shadow: inset 0 3px 0 rgba(255,255,255,0.6), 0 4px 0 #3D1E0D, 0 0 26px rgba(239, 68, 68, 1); }
+      75%      { transform: scale(1.07) rotate(2deg); }
+    }
+
+    /* Animated Pixel Steam inside Dish SVGs */
+    .px-steam-1 { animation: steamRise 2.1s ease-in-out infinite; }
+    .px-steam-2 { animation: steamRise 2.1s ease-in-out 0.65s infinite; }
+    .px-steam-3 { animation: steamRise 2.1s ease-in-out 1.25s infinite; }
+
+    @keyframes steamRise {
+      0%   { transform: translateY(2px); opacity: 0.25; }
+      50%  { transform: translateY(-2px); opacity: 0.95; }
+      100% { transform: translateY(-4px); opacity: 0.15; }
+    }
+
+    /* Modal Pop Animation */
+    @keyframes modalPop {
+      0%   { opacity: 0; transform: scale(0.9) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Ringing Timer Pulse */
+    @keyframes timerRingPulse {
+      0%, 100% { background: #D14B28; color: #FFF9E8; transform: scale(1); }
+      50%      { background: #F8C957; color: #3D1E0D; transform: scale(1.015); }
+    }
+    .timer-ringing {
+      animation: timerRingPulse 0.65s ease-in-out infinite;
+    }
+
+    /* Hide Scrollbars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+
+  <!-- Background Animated Pixel Fireflies -->
+  <canvas id="bg-particles"></canvas>
+  <!-- Celebration Pixel Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- =========================================================
+       FLOATING MULTI-TIMER BAR (FIXED ON TOP)
+       ========================================================= -->
+  <div id="floating-timer-bar" class="fixed top-0 left-0 right-0 z-[1000] px-2.5 pt-2 pointer-events-none hidden">
+    <div id="timer-list" class="max-w-lg mx-auto flex flex-col gap-2 pointer-events-auto">
+      <!-- Dynamic timers -->
+    </div>
+  </div>
+  <div id="timer-spacer" style="height: 0px;"></div>
+
+  <!-- =========================================================
+       MAIN APP CONTAINER
+       ========================================================= -->
+  <div id="app" class="relative z-10 flex-1 w-full max-w-lg mx-auto flex flex-col px-3 pb-8 pt-3">
+
+    <!-- ==================== VIEW 1: HOME DECK ==================== -->
+    <section id="view-deck" class="flex-1 flex flex-col">
+      <!-- Top RPG Header -->
+      <header class="hibit-panel p-3 mb-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="header-logo" class="w-11 h-11 bg-gradient-to-b from-amberbit to-orangebit border-[3px] border-ink rounded-md flex items-center justify-center shrink-0 shadow-[0_2px_0_#3D1E0D]">
+            <!-- 32-bit Pot Icon -->
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-pixel text-[11px] sm:text-[13px] leading-snug text-ink truncate">КОЛОДА ШЕФА</h1>
+            <p class="text-xs font-bold text-inksoft tracking-wide">32-BIT RPG • ПЛИТА IDEAL 0-3</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openCustomTimerModal()" title="Быстрый таймер"
+            class="px-btn bg-goldbit text-ink p-2 flex items-center justify-center">
+            <span data-icon="clock" class="w-4 h-4 inline-block"></span>
+          </button>
+          <button onclick="openBackupModal()" title="Бэкап базы"
+            class="px-btn bg-parchment text-ink p-2 flex items-center justify-center">
+            <span data-icon="briefcase" class="w-4 h-4 inline-block"></span>
+          </button>
+          <button onclick="openImportModal()"
+            class="px-btn bg-orangebit text-white px-2.5 py-2 font-pixel text-[8px] sm:text-[9px] flex items-center gap-1.5">
+            <span data-icon="plus" class="w-3.5 h-3.5 inline-block"></span>
+            <span>ИМПОРТ</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- HORIZONTAL GROUPS / FOLDERS BAR -->
+      <div class="mb-3">
+        <div class="flex items-center justify-between mb-1.5 px-0.5">
+          <div class="flex items-center gap-1.5">
+            <span data-icon="folder" class="w-4 h-4 inline-block"></span>
+            <span class="font-pixel text-[9px] text-inksoft">КАТАЛОГИ И ГРУППЫ</span>
+          </div>
+          <button id="btn-edit-active-group" onclick="openEditActiveGroupModal()"
+            class="hidden text-xs font-bold text-inksoft hover:text-ink underline flex items-center gap-1">
+            <span>Настроить папку</span>
+          </button>
+        </div>
+        <div id="groups-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 pb-2">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Deck Title & Count -->
+      <div class="flex items-center justify-between mb-2.5 px-0.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span data-icon="plate" class="w-5 h-5 inline-block shrink-0"></span>
+          <h2 id="deck-section-title" class="font-pixel text-[10px] sm:text-[11px] text-ink truncate">ВСЕ БЛЮДА</h2>
+        </div>
+        <span id="deck-count" class="bg-goldbit border-2 border-ink rounded px-2 py-0.5 font-pixel text-[8px] text-ink shrink-0 shadow-[0_2px_0_#3D1E0D]">
+          0 БЛЮД
+        </span>
+      </div>
+
+      <!-- Recipe Deck Grid -->
+      <div id="deck-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-6">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: RECIPE VIEW ==================== -->
+    <section id="view-recipe" class="flex-1 flex flex-col hidden">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <button onclick="showDeckView()"
+          class="px-btn bg-parchment text-ink px-2.5 py-2 font-pixel text-[9px] flex items-center gap-1.5 shrink-0">
+          <span data-icon="arrowLeft" class="w-3.5 h-3.5 inline-block"></span>
+          <span>КОЛОДА</span>
+        </button>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openAssignGroupsModal(currentRecipeId)" title="Группы рецепта"
+            class="px-btn bg-parchment text-ink px-2.5 py-2 font-pixel text-[8px] flex items-center gap-1">
+            <span data-icon="folder" class="w-3.5 h-3.5 inline-block"></span>
+            <span>ГРУППЫ</span>
+          </button>
+          <button onclick="openEditRecipeJsonModal()" title="Редактировать JSON"
+            class="px-btn bg-parchment text-ink px-2 py-2 font-pixel text-[8px]">
+            JSON
+          </button>
+          <button onclick="openCustomTimerModal()" title="Добавить таймер"
+            class="px-btn bg-goldbit text-ink p-2 flex items-center justify-center">
+            <span data-icon="clock" class="w-4 h-4 inline-block"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Recipe Cover Banner -->
+      <div class="hibit-panel-sm mb-3 overflow-hidden">
+        <div class="relative w-full h-32 sm:h-36 bg-parchment border-b-[3px] border-ink overflow-hidden flex items-center justify-center">
+          <img id="recipe-banner-img" src="" alt="Обложка" class="w-full h-full object-cover hidden" />
+          <div id="recipe-banner-art" class="w-full h-full flex items-center justify-center bg-gradient-to-b from-honey to-parchment"></div>
+
+          <!-- Top-Left Group Mini Badges -->
+          <div id="recipe-banner-groups" onclick="openAssignGroupsModal(currentRecipeId)"
+            class="absolute top-2 left-2 z-10 flex flex-wrap gap-1 max-w-[60%] cursor-pointer">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Top-Right Cover Photo Controls -->
+          <div class="absolute top-2 right-2 flex items-center gap-1.5 z-10">
+            <button onclick="triggerCoverPhotoUpload(currentRecipeId)" title="Загрузить фото обложки"
+              class="px-btn bg-goldbit text-ink px-2 py-1.5 font-pixel text-[8px] flex items-center gap-1">
+              <span data-icon="camera" class="w-3.5 h-3.5 inline-block"></span>
+              <span>ОБЛОЖКА</span>
+            </button>
+            <button id="btn-del-banner-cover" onclick="deleteCoverPhoto(currentRecipeId)" title="Удалить фото обложки"
+              class="px-btn bg-terrabit text-white px-2 py-1.5 font-pixel text-[8px] hidden">
+              ✕
+            </button>
+          </div>
+
+          <!-- Bottom Title Bar -->
+          <div class="absolute bottom-0 left-0 right-0 bg-ink/85 text-cardbg px-3 py-1.5 flex items-center justify-between gap-2">
+            <h2 id="recipe-header-title" class="font-pixel text-[10px] sm:text-[11px] leading-snug truncate">
+              НАЗВАНИЕ
+            </h2>
+            <span id="recipe-header-meta" class="text-xs font-bold text-goldbit shrink-0">4 порц • 60м</span>
+          </div>
+        </div>
+
+        <!-- Tabs: Ingredients vs Step Deck -->
+        <div class="grid grid-cols-2 bg-parchment">
+          <button id="tab-btn-ingredients" onclick="switchRecipeTab('ingredients')"
+            class="py-2.5 px-2 font-pixel text-[9px] border-r-[3px] border-ink flex items-center justify-center gap-1.5 transition">
+            <span data-icon="check" class="w-3.5 h-3.5 inline-block"></span>
+            <span>ИНГРЕДИЕНТЫ</span>
+          </button>
+          <button id="tab-btn-steps" onclick="switchRecipeTab('steps')"
+            class="py-2.5 px-2 font-pixel text-[9px] flex items-center justify-center gap-1.5 transition">
+            <span data-icon="pot" class="w-3.5 h-3.5 inline-block"></span>
+            <span>КОЛОДА ШАГОВ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 1: INGREDIENTS ==================== -->
+      <div id="tab-panel-ingredients" class="flex-1 flex flex-col gap-3 hidden">
+        <div class="hibit-panel p-3.5 flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-pixel text-[9px] text-inksoft">СПИСОК ПРОДУКТОВ</span>
+            <span id="ing-progress" class="font-pixel text-[9px] text-mintbit">0/0</span>
+          </div>
+          <!-- Animated Progress Bar -->
+          <div class="w-full h-3 bg-parchment border-2 border-ink rounded-sm overflow-hidden mb-3">
+            <div id="ing-progress-bar" class="h-full bg-gradient-to-r from-amberbit to-mintbit transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <ul id="ingredients-list" class="space-y-2 flex-1">
+            <!-- Rendered dynamically -->
+          </ul>
+        </div>
+
+        <button onclick="switchRecipeTab('steps')"
+          class="px-btn w-full bg-orangebit text-white py-3.5 px-4 font-pixel text-[10px] flex items-center justify-center gap-2">
+          <span>К КОЛОДЕ ШАГОВ</span>
+          <span data-icon="arrowRight" class="w-4 h-4 inline-block"></span>
+        </button>
+      </div>
+
+      <!-- ==================== TAB 2: STEP DECK (RPG CARDS) ==================== -->
+      <div id="tab-panel-steps" class="flex-1 flex flex-col">
+        <!-- Progress Strip -->
+        <div class="hibit-panel-sm px-3 py-2 mb-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <span id="step-progress-text" class="font-pixel text-[9px] text-ink">КАРТА 1 / 7</span>
+            <span id="step-done-count" class="font-pixel text-[9px] text-mintbit">ГОТОВО: 0</span>
+          </div>
+          <div id="step-dots" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <!-- Clickable step squares -->
+          </div>
+        </div>
+
+        <!-- 3D COLLECTIBLE STEP CARD -->
+        <div id="card-touch-zone" class="rpg-card-stage flex-1 flex flex-col justify-center">
+          <article id="step-card" class="rpg-card p-4 sm:p-5 flex flex-col gap-3">
+            <span class="card-rivet rivet-tl"></span>
+            <span class="card-rivet rivet-tr"></span>
+            <span class="card-rivet rivet-bl"></span>
+            <span class="card-rivet rivet-br"></span>
+
+            <!-- Card Header -->
+            <div class="flex items-start justify-between gap-2 pt-1">
+              <div class="min-w-0 flex-1">
+                <div id="card-step-badge" class="font-pixel text-[8px] text-inksoft mb-1">КАРТА #1</div>
+                <h3 id="card-step-title" class="font-pixel text-[11px] sm:text-[12px] leading-relaxed text-ink">
+                  НАЗВАНИЕ ШАГА
+                </h3>
+              </div>
+              <button id="btn-toggle-done" onclick="toggleCurrentStepDone()"
+                class="px-btn shrink-0 px-2.5 py-2 font-pixel text-[8px] flex items-center gap-1">
+                <span data-icon="check" class="w-3.5 h-3.5 inline-block"></span>
+                <span>ГОТОВО</span>
+              </button>
+            </div>
+
+            <!-- CENTER PHOTO FRAME + OVERLAPPING MEDALLION & TIME -->
+            <div class="relative w-full aspect-[16/10] bg-parchment border-[3px] border-ink rounded-md shadow-[inset_0_2px_6px_rgba(61,30,13,0.18)]">
+              <div onclick="triggerStepPhotoUpload()" class="w-full h-full overflow-hidden rounded-[3px] cursor-pointer relative flex items-center justify-center bg-gradient-to-b from-honey to-parchment">
+                <img id="card-step-img" src="" alt="Фото шага" class="w-full h-full object-cover hidden" />
+                <div id="card-step-placeholder" class="flex flex-col items-center justify-center gap-2 p-3 text-center">
+                  <div id="card-step-art" class="w-24 h-16"></div>
+                  <span class="px-btn bg-goldbit text-ink px-2.5 py-1.5 font-pixel text-[8px] flex items-center gap-1.5">
+                    <span data-icon="camera" class="w-3.5 h-3.5 inline-block"></span>
+                    <span>ФОТО ШАГА</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Photo Edit/Delete Controls -->
+              <div id="card-photo-controls" class="hidden absolute top-2 right-2 z-10 flex items-center gap-1">
+                <button onclick="event.stopPropagation(); triggerStepPhotoUpload()" title="Заменить фото"
+                  class="px-btn bg-goldbit text-ink p-1.5 flex items-center justify-center">
+                  <span data-icon="camera" class="w-3.5 h-3.5 inline-block"></span>
+                </button>
+                <button onclick="event.stopPropagation(); deleteCurrentStepPhoto()" title="Удалить фото"
+                  class="px-btn bg-terrabit text-white px-2 py-1 font-pixel text-[8px]">
+                  ✕
+                </button>
+              </div>
+
+              <!-- BOTTOM-LEFT STAT: TIME BADGE -->
+              <div id="badge-time" class="absolute -bottom-3.5 left-2.5 z-10 bg-cardbg border-[3px] border-ink rounded-md px-2.5 py-1 shadow-[0_3px_0_#3D1E0D] flex items-center gap-1.5">
+                <span data-icon="clock" class="w-3.5 h-3.5 inline-block"></span>
+                <span id="badge-time-text" class="font-pixel text-[9px] text-ink">10 МИН</span>
+              </div>
+
+              <!-- BOTTOM-RIGHT STAT: ANIMATED CIRCULAR STOVE MEDALLION -->
+              <div id="badge-stove" class="stove-medallion absolute -bottom-6 right-2.5 z-10 w-[68px] h-[68px] flex flex-col items-center justify-center leading-none">
+                <span id="badge-stove-icon" class="w-4 h-4 mb-0.5"></span>
+                <span id="badge-stove-num" class="font-pixel text-[14px] leading-none">2</span>
+                <span id="badge-stove-label" class="font-body text-[9px] font-bold uppercase tracking-tight mt-0.5">СРЕДН</span>
+              </div>
+            </div>
+
+            <!-- Spacer for overlapping medallions -->
+            <div class="h-3"></div>
+
+            <!-- PRODUCTS & CUTTING TAGS -->
+            <div id="card-products-wrap" class="bg-parchment/85 border-[3px] border-ink rounded-md p-2.5 flex flex-wrap gap-1.5">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- STEP DESCRIPTION -->
+            <div class="bg-white/85 border-[3px] border-ink/25 rounded-md p-3 text-[15px] sm:text-base leading-snug text-ink font-medium">
+              <p id="card-step-desc">Описание шага...</p>
+            </div>
+
+            <!-- LAUNCH TIMER BUTTON -->
+            <div id="card-timer-wrap" class="hidden">
+              <button onclick="startCurrentStepTimer()"
+                class="px-btn w-full bg-gradient-to-b from-amberbit to-orangebit text-white py-3 px-3 font-pixel text-[10px] sm:text-[11px] flex items-center justify-center gap-2">
+                <span data-icon="clockWhite" class="w-4 h-4 inline-block"></span>
+                <span id="btn-start-step-timer-text">ЗАПУСТИТЬ 40:00</span>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- DECK NAVIGATION -->
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <button id="btn-prev-step" onclick="prevStep()"
+            class="px-btn bg-parchment text-ink py-3.5 px-3 font-pixel text-[10px] flex items-center justify-center gap-2">
+            <span data-icon="arrowLeft" class="w-4 h-4 inline-block"></span>
+            <span>НАЗАД</span>
+          </button>
+          <button id="btn-next-step" onclick="nextStep()"
+            class="px-btn bg-orangebit text-white py-3.5 px-3 font-pixel text-[10px] flex items-center justify-center gap-2">
+            <span>ДАЛЕЕ</span>
+            <span data-icon="arrowRight" class="w-4 h-4 inline-block"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="input-step-photo" accept="image/*" class="hidden" />
+  <input type="file" id="input-cover-photo" accept="image/*" class="hidden" />
+  <input type="file" id="input-backup-file" accept=".json,application/json" class="hidden" />
+
+  <!-- =========================================================
+       MODAL: CREATE / EDIT GROUP (FOLDER)
+       ========================================================= -->
+  <div id="modal-group" class="fixed inset-0 z-50 bg-ink/70 hidden items-center justify-center p-3">
+    <div class="hibit-panel modal-pop w-full max-w-sm overflow-hidden">
+      <div class="flex items-center justify-between px-3.5 py-2.5 bg-goldbit border-b-[3px] border-ink">
+        <h3 id="group-modal-title" class="font-pixel text-[10px] text-ink">НОВАЯ ГРУППА</h3>
+        <button onclick="closeModal('modal-group')" class="px-btn bg-cardbg text-ink px-2 py-1 font-pixel text-[9px]">✕</button>
+      </div>
+      <div class="p-4 space-y-3.5">
+        <div>
+          <label class="block font-pixel text-[8px] text-inksoft mb-1.5">НАЗВАНИЕ ПАПКИ</label>
+          <input id="group-input-name" type="text" maxlength="24" placeholder="Например: Быстрые ужины"
+            class="w-full border-[3px] border-ink rounded-md bg-white px-3 py-2 text-base font-bold text-ink focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-pixel text-[8px] text-inksoft mb-1.5">ПИКСЕЛЬНАЯ ИКОНКА</label>
+          <div id="group-icon-picker" class="grid grid-cols-5 gap-2">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-pixel text-[8px] text-inksoft mb-1.5">ЦВЕТ ЯРЛЫКА</label>
+          <div id="group-color-picker" class="flex flex-wrap gap-2">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button id="btn-delete-group" onclick="deleteEditingGroup()"
+            class="hidden px-btn bg-terrabit text-white px-3 py-2.5 font-pixel text-[9px]">
+            УДАЛИТЬ
+          </button>
+          <button onclick="saveGroupModal()" class="flex-1 px-btn bg-orangebit text-white py-2.5 font-pixel text-[10px]">
+            СОХРАНИТЬ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: ASSIGN GROUPS TO A RECIPE
+       ========================================================= -->
+  <div id="modal-assign-groups" class="fixed inset-0 z-50 bg-ink/70 hidden items-center justify-center p-3">
+    <div class="hibit-panel modal-pop w-full max-w-sm overflow-hidden">
+      <div class="flex items-center justify-between px-3.5 py-2.5 bg-goldbit border-b-[3px] border-ink">
+        <h3 class="font-pixel text-[10px] text-ink truncate pr-2">ГРУППЫ БЛЮДА</h3>
+        <button onclick="closeModal('modal-assign-groups')" class="px-btn bg-cardbg text-ink px-2 py-1 font-pixel text-[9px]">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p id="assign-recipe-name" class="text-sm font-bold text-ink truncate"></p>
+        <div id="assign-groups-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+          <!-- Checkboxes rendered dynamically -->
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button onclick="openCreateGroupFromAssign()" class="px-btn bg-parchment text-ink px-3 py-2.5 font-pixel text-[8px]">
+            + НОВАЯ ГРУППА
+          </button>
+          <button onclick="closeModal('modal-assign-groups')" class="flex-1 px-btn bg-orangebit text-white py-2.5 font-pixel text-[9px]">
+            ГОТОВО
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: IMPORT / EDIT RECIPE JSON
+       ========================================================= -->
+  <div id="modal-import" class="fixed inset-0 z-50 bg-ink/70 hidden items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="hibit-panel modal-pop w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-3.5 py-2.5 bg-goldbit border-b-[3px] border-ink">
+        <h3 id="import-modal-title" class="font-pixel text-[10px] text-ink">ИМПОРТ РЕЦЕПТА (JSON)</h3>
+        <button onclick="closeModal('modal-import')" class="px-btn bg-cardbg text-ink px-2 py-1 font-pixel text-[9px]">✕</button>
+      </div>
+      <div class="p-3.5 overflow-y-auto flex-1 space-y-3">
+        <p class="text-sm font-medium text-inksoft leading-snug">
+          Вставь JSON одного рецепта или массива рецептов. Программа сама создаст карточки, уровни плиты и таймеры.
+        </p>
+        <div class="flex gap-2">
+          <button onclick="pasteFromClipboardAndPreview()" class="flex-1 px-btn bg-goldbit text-ink py-2 px-2.5 font-pixel text-[8px]">
+            ВСТАВИТЬ ИЗ БУФЕРА
+          </button>
+          <button onclick="fillSampleJson()" class="px-btn bg-parchment text-ink py-2 px-2.5 font-pixel text-[8px]">
+            ПРИМЕР
+          </button>
+        </div>
+        <textarea id="import-json-input" rows="7" placeholder='{"title": "Блюдо", "servings": "2 порции", "totalTime": "20 мин", "art": "generic", "ingredients": [...], "steps": [...]}'
+          class="w-full border-[3px] border-ink rounded-md bg-white p-2.5 text-xs font-mono text-ink focus:outline-none"></textarea>
+
+        <!-- Group selector for imported recipe -->
+        <div id="import-groups-section">
+          <label class="block font-pixel text-[8px] text-inksoft mb-1.5">ДОБАВИТЬ В ГРУППЫ:</label>
+          <div id="import-groups-chips" class="flex flex-wrap gap-1.5">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <div id="import-error" class="hidden bg-terrabit/15 border-[3px] border-terrabit rounded-md text-terrabit text-xs font-bold p-2.5"></div>
+
+        <button onclick="saveImportedRecipe()" class="px-btn w-full bg-orangebit text-white py-3 font-pixel text-[10px]">
+          СОХРАНИТЬ В КОЛОДУ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CUSTOM / EDIT TIMER
+       ========================================================= -->
+  <div id="modal-timer" class="fixed inset-0 z-[1100] bg-ink/70 hidden items-center justify-center p-4">
+    <div class="hibit-panel modal-pop w-full max-w-xs overflow-hidden">
+      <div class="flex items-center justify-between px-3.5 py-2.5 bg-goldbit border-b-[3px] border-ink">
+        <h3 id="timer-modal-title" class="font-pixel text-[10px] text-ink">ТАЙМЕР</h3>
+        <button onclick="closeModal('modal-timer')" class="px-btn bg-cardbg text-ink px-2 py-1 font-pixel text-[9px]">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div>
+          <label class="block font-pixel text-[8px] text-inksoft mb-1.5">НАЗВАНИЕ</label>
+          <input id="timer-input-name" type="text" placeholder="Например: Рис"
+            class="w-full border-[3px] border-ink rounded-md bg-white px-2.5 py-2 text-base font-bold text-ink focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-pixel text-[8px] text-inksoft mb-1.5">МИНУТЫ</label>
+            <input id="timer-input-min" type="number" min="0" max="999" value="10"
+              class="w-full border-[3px] border-ink rounded-md bg-white px-2 py-2 font-pixel text-sm text-center text-ink focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-pixel text-[8px] text-inksoft mb-1.5">СЕКУНДЫ</label>
+            <input id="timer-input-sec" type="number" min="0" max="59" value="0"
+              class="w-full border-[3px] border-ink rounded-md bg-white px-2 py-2 font-pixel text-sm text-center text-ink focus:outline-none" />
+          </div>
+        </div>
+        <button onclick="submitTimerModal()" class="px-btn w-full bg-orangebit text-white py-3 font-pixel text-[10px]">
+          ЗАПУСТИТЬ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: BACKUP & RESET
+       ========================================================= -->
+  <div id="modal-backup" class="fixed inset-0 z-50 bg-ink/70 hidden items-center justify-center p-4">
+    <div class="hibit-panel modal-pop w-full max-w-sm overflow-hidden">
+      <div class="flex items-center justify-between px-3.5 py-2.5 bg-goldbit border-b-[3px] border-ink">
+        <h3 class="font-pixel text-[10px] text-ink">БЭКАП И БАЗА</h3>
+        <button onclick="closeModal('modal-backup')" class="px-btn bg-cardbg text-ink px-2 py-1 font-pixel text-[9px]">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-sm text-inksoft leading-snug">
+          Сохрани все рецепты, группы и загруженные фото в один файл, чтобы не потерять их или перенести на другой смартфон.
+        </p>
+        <button onclick="exportFullBackup()" class="px-btn w-full bg-goldbit text-ink py-3 font-pixel text-[9px]">
+          СКАЧАТЬ БЭКАП (.JSON)
+        </button>
+        <button onclick="document.getElementById('input-backup-file').click()" class="px-btn w-full bg-parchment text-ink py-3 font-pixel text-[9px]">
+          ЗАГРУЗИТЬ ИЗ ФАЙЛА
+        </button>
+        <div class="pt-2 border-t-[2px] border-ink/20">
+          <button onclick="confirmResetDefaults()" class="px-btn w-full bg-terrabit text-white py-2.5 font-pixel text-[8px]">
+            ВОССТАНОВИТЬ 4 БАЗОВЫХ БЛЮДА
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CONFIRMATION / VICTORY
+       ========================================================= -->
+  <div id="modal-confirm" class="fixed inset-0 z-[1200] bg-ink/75 hidden items-center justify-center p-4">
+    <div class="hibit-panel modal-pop w-full max-w-xs p-5 text-center space-y-4">
+      <div id="confirm-art" class="w-16 h-16 mx-auto"></div>
+      <h3 id="confirm-title" class="font-pixel text-[11px] leading-relaxed text-ink">ПОДТВЕРДИТЬ?</h3>
+      <p id="confirm-text" class="text-sm font-medium text-inksoft leading-snug"></p>
+      <div class="flex gap-2.5">
+        <button id="confirm-cancel-btn" onclick="closeModal('modal-confirm')" class="flex-1 px-btn bg-parchment text-ink py-2.5 font-pixel text-[9px]">
+          ОТМЕНА
+        </button>
+        <button id="confirm-ok-btn" class="flex-1 px-btn bg-terrabit text-white py-2.5 font-pixel text-[9px]">
+          ДА
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PIXEL TOAST
+       ========================================================= -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[1300] bg-ink text-goldbit border-[3px] border-goldbit rounded-md px-4 py-2 font-pixel text-[9px] shadow-[0_4px_0_rgba(0,0,0,0.35)] opacity-0 pointer-events-none transition-opacity duration-150 whitespace-nowrap">
+    ГОТОВО!
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT ENGINE
+       ========================================================= -->
+  <script>
+    /* ===========================================================
+       1. HI-BIT 32-BIT PIXEL ART SVG ICONS & DISH ILLUSTRATIONS
+       =========================================================== */
+    const PX_ICONS = {
+      pot: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="5" y="1" width="1" height="3" fill="#FFF9E8" class="px-steam-1"/><rect x="8" y="0" width="1" height="3" fill="#FFF9E8" class="px-steam-2"/><rect x="11" y="1" width="1" height="3" fill="#FFF9E8" class="px-steam-3"/><rect x="3" y="5" width="10" height="2" fill="#3D1E0D"/><rect x="4" y="5" width="8" height="1" fill="#F8C957"/><rect x="1" y="7" width="2" height="2" fill="#3D1E0D"/><rect x="13" y="7" width="2" height="2" fill="#3D1E0D"/><rect x="2" y="7" width="12" height="7" fill="#3D1E0D"/><rect x="3" y="8" width="10" height="5" fill="#D14B28"/><rect x="4" y="8" width="3" height="2" fill="#F29F24"/><rect x="4" y="12" width="8" height="1" fill="#9E3118"/></svg>`,
+      fire: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="7" y="1" width="2" height="2" fill="#FFF3B0"/><rect x="6" y="3" width="4" height="2" fill="#F8C957"/><rect x="4" y="5" width="8" height="3" fill="#E57A25"/><rect x="3" y="8" width="10" height="4" fill="#D14B28"/><rect x="5" y="12" width="6" height="2" fill="#D14B28"/><rect x="6" y="7" width="4" height="4" fill="#F8C957"/><rect x="7" y="9" width="2" height="3" fill="#FFF9E8"/></svg>`,
+      bolt: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="8" y="1" width="4" height="2" fill="#3D1E0D"/><rect x="6" y="3" width="4" height="3" fill="#3D1E0D"/><rect x="4" y="6" width="8" height="3" fill="#3D1E0D"/><rect x="6" y="9" width="4" height="3" fill="#3D1E0D"/><rect x="4" y="12" width="4" height="3" fill="#3D1E0D"/><rect x="8" y="2" width="3" height="2" fill="#F8C957"/><rect x="6" y="4" width="3" height="3" fill="#F8C957"/><rect x="5" y="7" width="6" height="1" fill="#FFF9E8"/><rect x="7" y="8" width="3" height="3" fill="#F29F24"/><rect x="5" y="11" width="3" height="3" fill="#F29F24"/></svg>`,
+      plate: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="3" y="4" width="10" height="8" fill="#3D1E0D"/><rect x="2" y="6" width="12" height="4" fill="#3D1E0D"/><rect x="4" y="5" width="8" height="6" fill="#FFF9E8"/><rect x="3" y="6" width="10" height="4" fill="#FFF9E8"/><rect x="5" y="6" width="6" height="4" fill="#F8C957"/><rect x="6" y="7" width="4" height="2" fill="#E57A25"/></svg>`,
+      folder: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="1" y="3" width="6" height="2" fill="#3D1E0D"/><rect x="1" y="5" width="14" height="9" fill="#3D1E0D"/><rect x="2" y="4" width="4" height="2" fill="#F8C957"/><rect x="2" y="6" width="12" height="7" fill="#F29F24"/><rect x="3" y="6" width="10" height="2" fill="#F8C957"/><rect x="3" y="11" width="10" height="2" fill="#C97316"/></svg>`,
+      star: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="7" y="1" width="2" height="4" fill="#3D1E0D"/><rect x="2" y="5" width="12" height="3" fill="#3D1E0D"/><rect x="4" y="8" width="8" height="3" fill="#3D1E0D"/><rect x="3" y="11" width="3" height="3" fill="#3D1E0D"/><rect x="10" y="11" width="3" height="3" fill="#3D1E0D"/><rect x="7" y="2" width="2" height="4" fill="#F8C957"/><rect x="3" y="6" width="10" height="2" fill="#F8C957"/><rect x="5" y="8" width="6" height="3" fill="#F29F24"/><rect x="4" y="11" width="2" height="2" fill="#F29F24"/><rect x="10" y="11" width="2" height="2" fill="#F29F24"/></svg>`,
+      heart: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="3" y="3" width="4" height="2" fill="#3D1E0D"/><rect x="9" y="3" width="4" height="2" fill="#3D1E0D"/><rect x="2" y="5" width="12" height="4" fill="#3D1E0D"/><rect x="4" y="9" width="8" height="2" fill="#3D1E0D"/><rect x="6" y="11" width="4" height="2" fill="#3D1E0D"/><rect x="7" y="13" width="2" height="1" fill="#3D1E0D"/><rect x="3" y="4" width="4" height="4" fill="#E04F33"/><rect x="9" y="4" width="4" height="4" fill="#E04F33"/><rect x="4" y="5" width="8" height="4" fill="#E04F33"/><rect x="6" y="9" width="4" height="2" fill="#E04F33"/><rect x="4" y="5" width="2" height="2" fill="#FF9E8A"/></svg>`,
+      leaf: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="8" y="2" width="5" height="2" fill="#3D1E0D"/><rect x="5" y="4" width="8" height="4" fill="#3D1E0D"/><rect x="4" y="8" width="7" height="3" fill="#3D1E0D"/><rect x="3" y="11" width="3" height="3" fill="#3D1E0D"/><rect x="8" y="3" width="4" height="3" fill="#47A876"/><rect x="6" y="5" width="6" height="3" fill="#68C98F"/><rect x="5" y="8" width="5" height="2" fill="#47A876"/><rect x="4" y="10" width="2" height="2" fill="#2E7A52"/></svg>`,
+      meat: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="4" y="3" width="8" height="9" fill="#3D1E0D"/><rect x="3" y="5" width="10" height="5" fill="#3D1E0D"/><rect x="5" y="4" width="6" height="7" fill="#C94A29"/><rect x="4" y="6" width="8" height="3" fill="#C94A29"/><rect x="6" y="6" width="3" height="3" fill="#FFF9E8"/><rect x="7" y="7" width="1" height="1" fill="#D14B28"/><rect x="5" y="5" width="2" height="1" fill="#F29F24"/></svg>`,
+      bowl: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="4" y="4" width="8" height="3" fill="#FFF9E8"/><rect x="2" y="7" width="12" height="4" fill="#3D1E0D"/><rect x="4" y="11" width="8" height="2" fill="#3D1E0D"/><rect x="3" y="8" width="10" height="2" fill="#E57A25"/><rect x="5" y="10" width="6" height="2" fill="#C9591A"/><rect x="5" y="5" width="6" height="2" fill="#F8C957"/></svg>`,
+      clock: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="4" y="2" width="8" height="12" fill="#3D1E0D"/><rect x="2" y="4" width="12" height="8" fill="#3D1E0D"/><rect x="4" y="4" width="8" height="8" fill="#FFF9E8"/><rect x="7" y="5" width="2" height="4" fill="#D14B28"/><rect x="7" y="7" width="4" height="2" fill="#3D1E0D"/></svg>`,
+      clockWhite: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="4" y="2" width="8" height="12" fill="#FFF9E8"/><rect x="2" y="4" width="12" height="8" fill="#FFF9E8"/><rect x="4" y="4" width="8" height="8" fill="#E57A25"/><rect x="7" y="5" width="2" height="4" fill="#FFF9E8"/><rect x="7" y="7" width="4" height="2" fill="#FFF9E8"/></svg>`,
+      camera: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="5" y="3" width="6" height="2" fill="#3D1E0D"/><rect x="2" y="5" width="12" height="8" fill="#3D1E0D"/><rect x="3" y="6" width="10" height="6" fill="#FFF9E8"/><rect x="6" y="7" width="4" height="4" fill="#3D1E0D"/><rect x="7" y="8" width="2" height="2" fill="#47A876"/><rect x="11" y="7" width="1" height="1" fill="#D14B28"/></svg>`,
+      knife: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="11" y="2" width="2" height="2" fill="#3D1E0D"/><rect x="9" y="4" width="3" height="2" fill="#3D1E0D"/><rect x="7" y="6" width="3" height="2" fill="#3D1E0D"/><rect x="10" y="3" width="2" height="2" fill="#E2E8F0"/><rect x="8" y="5" width="2" height="2" fill="#CBD5E1"/><rect x="5" y="8" width="3" height="3" fill="#3D1E0D"/><rect x="3" y="10" width="3" height="3" fill="#D14B28"/><rect x="2" y="12" width="2" height="2" fill="#3D1E0D"/></svg>`,
+      check: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="2" y="8" width="2" height="2" fill="currentColor"/><rect x="4" y="10" width="2" height="2" fill="currentColor"/><rect x="6" y="10" width="2" height="2" fill="currentColor"/><rect x="8" y="8" width="2" height="2" fill="currentColor"/><rect x="10" y="6" width="2" height="2" fill="currentColor"/><rect x="12" y="4" width="2" height="2" fill="currentColor"/></svg>`,
+      plus: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="7" y="2" width="2" height="12" fill="currentColor"/><rect x="2" y="7" width="12" height="2" fill="currentColor"/></svg>`,
+      briefcase: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="5" y="2" width="6" height="2" fill="#3D1E0D"/><rect x="2" y="4" width="12" height="10" fill="#3D1E0D"/><rect x="3" y="5" width="10" height="8" fill="#C97316"/><rect x="3" y="5" width="10" height="3" fill="#F29F24"/><rect x="7" y="7" width="2" height="2" fill="#FFF9E8"/></svg>`,
+      trash: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="5" y="2" width="6" height="2" fill="#3D1E0D"/><rect x="3" y="4" width="10" height="2" fill="#3D1E0D"/><rect x="4" y="6" width="8" height="8" fill="#3D1E0D"/><rect x="6" y="7" width="1" height="5" fill="#FFF9E8"/><rect x="9" y="7" width="1" height="5" fill="#FFF9E8"/></svg>`,
+      arrowLeft: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="9" y="3" width="2" height="10" fill="currentColor"/><rect x="7" y="5" width="2" height="6" fill="currentColor"/><rect x="5" y="7" width="2" height="2" fill="currentColor"/></svg>`,
+      arrowRight: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="5" y="3" width="2" height="10" fill="currentColor"/><rect x="7" y="5" width="2" height="6" fill="currentColor"/><rect x="9" y="7" width="2" height="2" fill="currentColor"/></svg>`,
+      trophy: `<svg viewBox="0 0 16 16" class="w-full h-full"><rect x="4" y="2" width="8" height="6" fill="#F8C957"/><rect x="2" y="3" width="2" height="3" fill="#E57A25"/><rect x="12" y="3" width="2" height="3" fill="#E57A25"/><rect x="6" y="8" width="4" height="3" fill="#E57A25"/><rect x="4" y="11" width="8" height="3" fill="#3D1E0D"/><rect x="5" y="3" width="2" height="3" fill="#FFF9E8"/></svg>`
+    };
+
+    const GROUP_ICON_KEYS = ['bolt', 'fire', 'plate', 'pot', 'star', 'heart', 'leaf', 'meat', 'bowl', 'folder'];
+
+    const GROUP_COLORS = {
+      lime:   { label: 'Лайм',   bg: 'bg-lime-200',   active: 'bg-lime-400',   text: 'text-ink', badge: 'bg-lime-300 text-ink' },
+      red:    { label: 'Огонь',  bg: 'bg-orange-200', active: 'bg-terrabit',   text: 'text-white', badge: 'bg-terrabit text-white' },
+      amber:  { label: 'Мёд',    bg: 'bg-amber-200',  active: 'bg-amberbit',   text: 'text-ink', badge: 'bg-goldbit text-ink' },
+      mint:   { label: 'Мята',   bg: 'bg-emerald-200',active: 'bg-mintbit',    text: 'text-white', badge: 'bg-mintbit text-white' },
+      sky:    { label: 'Небо',   bg: 'bg-sky-200',    active: 'bg-sky-500',    text: 'text-white', badge: 'bg-sky-400 text-white' },
+      purple: { label: 'Слива',  bg: 'bg-purple-200', active: 'bg-purple-500', text: 'text-white', badge: 'bg-purple-400 text-white' }
+    };
+
+    /* Detailed 32x22 Hi-Bit Pixel Art Dish Illustrations with Animated Steam */
+    const DISH_ARTS = {
+      goulash: `<svg viewBox="0 0 32 22" class="w-full h-full max-w-[170px]">
+        <!-- Steam -->
+        <rect x="10" y="2" width="1" height="3" fill="#E57A25" class="px-steam-1"/>
+        <rect x="16" y="1" width="1" height="4" fill="#F29F24" class="px-steam-2"/>
+        <rect x="22" y="2" width="1" height="3" fill="#E57A25" class="px-steam-3"/>
+        <!-- Plate Shadow & Rim -->
+        <rect x="4" y="17" width="24" height="3" fill="#3D1E0D"/>
+        <rect x="2" y="14" width="28" height="4" fill="#3D1E0D"/>
+        <rect x="3" y="14" width="26" height="3" fill="#E5D3B3"/>
+        <rect x="5" y="13" width="22" height="3" fill="#FFFDF5"/>
+        <!-- Fluffy Rice Mound (Left) -->
+        <rect x="5" y="9" width="11" height="5" fill="#FFFDF5"/>
+        <rect x="6" y="7" width="9" height="3" fill="#FFFDF5"/>
+        <rect x="8" y="6" width="5" height="2" fill="#FFFFFF"/>
+        <rect x="7" y="10" width="2" height="1" fill="#E5D3B3"/>
+        <rect x="11" y="9" width="2" height="1" fill="#E5D3B3"/>
+        <rect x="9" y="12" width="3" height="1" fill="#E5D3B3"/>
+        <!-- Rich Goulash Gravy & Beef Cubes (Right) -->
+        <rect x="14" y="9" width="13" height="5" fill="#B5381D"/>
+        <rect x="15" y="8" width="11" height="2" fill="#D14B28"/>
+        <rect x="16" y="7" width="3" height="3" fill="#6E2212"/>
+        <rect x="17" y="7" width="1" height="1" fill="#A63F24"/>
+        <rect x="21" y="8" width="3" height="3" fill="#6E2212"/>
+        <rect x="22" y="8" width="1" height="1" fill="#A63F24"/>
+        <rect x="18" y="11" width="3" height="2" fill="#591B0E"/>
+        <rect x="24" y="10" width="2" height="2" fill="#F29F24"/>
+        <!-- Herb Garnish -->
+        <rect x="13" y="8" width="2" height="1" fill="#47A876"/>
+        <rect x="19" y="7" width="2" height="1" fill="#47A876"/>
+      </svg>`,
+      pelmeni: `<svg viewBox="0 0 32 22" class="w-full h-full max-w-[170px]">
+        <rect x="11" y="2" width="1" height="3" fill="#E57A25" class="px-steam-1"/>
+        <rect x="17" y="1" width="1" height="4" fill="#F29F24" class="px-steam-2"/>
+        <rect x="21" y="2" width="1" height="3" fill="#E57A25" class="px-steam-3"/>
+        <!-- Skillet / Plate -->
+        <rect x="4" y="16" width="24" height="4" fill="#3D1E0D"/>
+        <rect x="2" y="13" width="28" height="4" fill="#3D1E0D"/>
+        <rect x="4" y="13" width="24" height="3" fill="#D14B28"/>
+        <rect x="5" y="14" width="22" height="1" fill="#F29F24"/>
+        <!-- Golden Fried Pelmeni -->
+        <rect x="6" y="9" width="6" height="5" fill="#C97316"/>
+        <rect x="7" y="8" width="4" height="5" fill="#F8C957"/>
+        <rect x="8" y="9" width="2" height="2" fill="#FFF9E8"/>
+        <rect x="13" y="7" width="6" height="5" fill="#C97316"/>
+        <rect x="14" y="6" width="4" height="5" fill="#F8C957"/>
+        <rect x="15" y="7" width="2" height="2" fill="#FFF9E8"/>
+        <rect x="20" y="9" width="6" height="5" fill="#C97316"/>
+        <rect x="21" y="8" width="4" height="5" fill="#F8C957"/>
+        <rect x="22" y="9" width="2" height="2" fill="#FFF9E8"/>
+        <!-- Green Onion Sprinkles -->
+        <rect x="11" y="10" width="2" height="1" fill="#47A876"/>
+        <rect x="17" y="9" width="2" height="1" fill="#47A876"/>
+        <rect x="19" y="12" width="2" height="1" fill="#47A876"/>
+      </svg>`,
+      pasta: `<svg viewBox="0 0 32 22" class="w-full h-full max-w-[170px]">
+        <rect x="12" y="2" width="1" height="3" fill="#E57A25" class="px-steam-1"/>
+        <rect x="18" y="1" width="1" height="4" fill="#F29F24" class="px-steam-2"/>
+        <!-- Deep Bowl -->
+        <rect x="4" y="16" width="24" height="4" fill="#3D1E0D"/>
+        <rect x="2" y="13" width="28" height="4" fill="#3D1E0D"/>
+        <rect x="4" y="13" width="24" height="3" fill="#FFFDF5"/>
+        <!-- Pasta Mound -->
+        <rect x="6" y="9" width="20" height="5" fill="#F29F24"/>
+        <rect x="8" y="7" width="16" height="4" fill="#F8C957"/>
+        <rect x="10" y="6" width="12" height="2" fill="#FFF3B0"/>
+        <!-- Chicken Mince & Tomato Bits -->
+        <rect x="9" y="9" width="3" height="2" fill="#8C431C"/>
+        <rect x="14" y="8" width="4" height="2" fill="#8C431C"/>
+        <rect x="20" y="10" width="3" height="2" fill="#8C431C"/>
+        <rect x="12" y="11" width="3" height="2" fill="#D14B28"/>
+        <rect x="18" y="8" width="2" height="2" fill="#D14B28"/>
+        <rect x="15" y="6" width="2" height="2" fill="#47A876"/>
+      </svg>`,
+      mash: `<svg viewBox="0 0 32 22" class="w-full h-full max-w-[170px]">
+        <rect x="10" y="2" width="1" height="3" fill="#E57A25" class="px-steam-1"/>
+        <rect x="19" y="1" width="1" height="4" fill="#F29F24" class="px-steam-2"/>
+        <!-- Plate -->
+        <rect x="4" y="16" width="24" height="4" fill="#3D1E0D"/>
+        <rect x="2" y="13" width="28" height="4" fill="#3D1E0D"/>
+        <rect x="4" y="13" width="24" height="3" fill="#FFFDF5"/>
+        <!-- Creamy Mash (Left) -->
+        <rect x="5" y="9" width="12" height="5" fill="#F8C957"/>
+        <rect x="6" y="7" width="10" height="3" fill="#FFF3B0"/>
+        <rect x="8" y="6" width="6" height="2" fill="#FFFDF5"/>
+        <rect x="10" y="8" width="3" height="2" fill="#F29F24"/>
+        <!-- Chicken Gravy (Right) -->
+        <rect x="15" y="9" width="12" height="5" fill="#D14B28"/>
+        <rect x="16" y="8" width="10" height="2" fill="#E57A25"/>
+        <rect x="17" y="9" width="3" height="2" fill="#FFF3C4"/>
+        <rect x="22" y="10" width="3" height="2" fill="#FFF3C4"/>
+        <rect x="19" y="7" width="2" height="1" fill="#47A876"/>
+      </svg>`,
+      generic: `<svg viewBox="0 0 32 22" class="w-full h-full max-w-[170px]">
+        <rect x="12" y="2" width="1" height="3" fill="#E57A25" class="px-steam-1"/>
+        <rect x="16" y="1" width="1" height="4" fill="#F29F24" class="px-steam-2"/>
+        <rect x="20" y="2" width="1" height="3" fill="#E57A25" class="px-steam-3"/>
+        <rect x="7" y="9" width="18" height="10" fill="#3D1E0D"/>
+        <rect x="4" y="10" width="3" height="3" fill="#3D1E0D"/>
+        <rect x="25" y="10" width="3" height="3" fill="#3D1E0D"/>
+        <rect x="8" y="10" width="16" height="8" fill="#E57A25"/>
+        <rect x="9" y="11" width="5" height="3" fill="#F8C957"/>
+        <rect x="8" y="16" width="16" height="2" fill="#B54A14"/>
+        <rect x="9" y="7" width="14" height="2" fill="#3D1E0D"/>
+        <rect x="14" y="6" width="4" height="1" fill="#F8C957"/>
+      </svg>`
+    };
+
+    function hydrateStaticIcons() {
+      document.getElementById('header-logo').innerHTML = `<div class="w-7 h-7">${PX_ICONS.pot}</div>`;
+      document.querySelectorAll('[data-icon]').forEach(el => {
+        const key = el.getAttribute('data-icon');
+        if (PX_ICONS[key]) el.innerHTML = PX_ICONS[key];
+      });
+    }
+
+    /* ===========================================================
+       2. INITIAL GROUPS & 4 PRE-SEEDED RECIPES (IDEAL 0-1-2-3)
+       =========================================================== */
+    const INITIAL_GROUPS = [
+      { id: 'grp-light', name: 'Лёгкие', icon: 'bolt', color: 'lime' },
+      { id: 'grp-heavy', name: 'Тяжёлые', icon: 'fire', color: 'red' },
+      { id: 'grp-daily', name: 'На каждый день', icon: 'plate', color: 'amber' }
+    ];
+
+    const INITIAL_RECIPES = [
+      {
+        id: 'recipe-goulash-rice',
+        title: 'Гуляш из говядины с рисом',
+        servings: '4 порции',
+        totalTime: '60 мин',
+        art: 'goulash',
+        coverPhoto: '',
+        groupIds: ['grp-heavy'],
+        ingredients: [
+          { name: 'Говядина (мякоть) — 600–700 г', checked: false },
+          { name: 'Репчатый лук — 2 шт (~200 г)', checked: false },
+          { name: 'Чеснок — 2–3 зубчика', checked: false },
+          { name: 'Томатная паста — 2 ст. л.', checked: false },
+          { name: 'Пшеничная мука — 1 ст. л.', checked: false },
+          { name: 'Кипяток — 450 мл', checked: false },
+          { name: 'Растительное масло — 3–4 ст. л.', checked: false },
+          { name: 'Соль — 2 ч. л., паприка — 1 ч. л., перец', checked: false },
+          { name: 'Лавровый лист — 1–2 шт', checked: false },
+          { name: 'Рис — 2 стакана (~420 г)', checked: false },
+          { name: 'Вода для риса — 4 стакана (1 л)', checked: false },
+          { name: 'Сливочное масло — 25 г (в рис)', checked: false }
+        ],
+        steps: [
+          {
+            title: 'Подготовка и нарезка',
+            stoveLevel: 0,
+            durationLabel: '10 МИН',
+            timerSeconds: 0,
+            products: [
+              'Говядина • 600–700 г • кубики 2×2 см',
+              'Лук • 2 шт • четвертькольца 3–4 мм',
+              'Чеснок • 2–3 зубчика • мелкий кубик'
+            ],
+            description: 'Обсуши говядину полотенцем и нарежь кубиками 2×2 см поперёк волокон. Лук нарежь четвертькольцами 3–4 мм, чеснок поруби мелко. Поставь кипятиться чайник.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Обжарка говядины',
+            stoveLevel: 3,
+            durationLabel: '8 МИН',
+            timerSeconds: 480,
+            products: ['Говядина • 600–700 г', 'Масло • 3–4 ст. л.'],
+            description: 'Разогрей масло на максимуме (3). Выложи говядину в один слой и не трогай 2 минуты до корочки, затем жарь, помешивая, пока не подрумянится.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Обжарка лука',
+            stoveLevel: 2,
+            durationLabel: '5 МИН',
+            timerSeconds: 300,
+            products: ['Лук • 2 шт • четвертькольца'],
+            description: 'Переключи плиту на средний уровень (2), добавь лук к мясу и жарь, помешивая, до мягкости и лёгкой золотистости.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Мука и томатная паста',
+            stoveLevel: 2,
+            durationLabel: '3 МИН',
+            timerSeconds: 180,
+            products: ['Мука • 1 ст. л.', 'Томатная паста • 2 ст. л.', 'Паприка • 1 ч. л.'],
+            description: 'Посыпь мясо с луком мукой и активно перемешивай 1 минуту. Добавь томатную пасту и паприку, обжарь ещё 2 минуты, чтобы убрать кислинку.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Тушение гуляша',
+            stoveLevel: 1,
+            durationLabel: '40–45 МИН',
+            timerSeconds: 2400,
+            products: ['Кипяток • 450 мл', 'Соль • 1 ч. л.', 'Лавровый лист • 2 шт'],
+            description: 'Влей 450 мл кипятка, тщательно размешай, посоли, добавь перец и лавровый лист. После закипания убавь на 1 (сдвинь кастрюлю на минуту, пока чугунный блин остывает) и туши под крышкой 40–45 мин. Мешай каждые 15 мин.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Варка риса',
+            stoveLevel: 1,
+            durationLabel: '15–18 МИН',
+            timerSeconds: 1080,
+            products: ['Рис • 2 стакана', 'Вода • 4 стакана (1 л)', 'Соль • 1 ч. л.'],
+            description: 'Промой рис 3–4 раза, залей 1 л холодной воды, посоли и доведи до кипения на 3. Затем перемешай 1 раз, переключи на 1, плотно закрой крышкой и вари 15–18 мин не открывая.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Настаивание и подача',
+            stoveLevel: 0,
+            durationLabel: '10 МИН',
+            timerSeconds: 600,
+            products: ['Чеснок • 2–3 зубчика', 'Сливочное масло • 25 г'],
+            description: 'В гуляш брось чеснок за 5 минут до конца и убери лавровый лист. Выключенный рис подержи под крышкой 10 минут (0), добавь сливочное масло, разрыхли вилкой и подавай с горячим гуляшом!',
+            photo: '',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'recipe-fried-pelmeni',
+        title: 'Жареные пельмени в соусе',
+        servings: '2 порции',
+        totalTime: '20 мин',
+        art: 'pelmeni',
+        coverPhoto: '',
+        groupIds: ['grp-light'],
+        ingredients: [
+          { name: 'Пельмени замороженные — 500 г', checked: false },
+          { name: 'Растительное масло — 2–3 ст. л.', checked: false },
+          { name: 'Томатная паста — 1 ст. л.', checked: false },
+          { name: 'Майонез — 2 ст. л.', checked: false },
+          { name: 'Вода — 100 мл', checked: false },
+          { name: 'Соль, чёрный перец, чеснок — по вкусу', checked: false }
+        ],
+        steps: [
+          {
+            title: 'Разогрев сковороды',
+            stoveLevel: 3,
+            durationLabel: '2 МИН',
+            timerSeconds: 120,
+            products: ['Масло растительное • 2–3 ст. л.'],
+            description: 'Влей масло в сковороду и хорошо разогрей её на максимуме (3), чтобы пельмени не прилипли.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Обжарка до корочки',
+            stoveLevel: 2,
+            durationLabel: '8 МИН',
+            timerSeconds: 480,
+            products: ['Пельмени замороженные • 500 г'],
+            description: 'Выложи пельмени в один слой на 2–3. Первые 2 минуты не мешай, затем обжаривай со всех сторон до золотистой хрустящей корочки.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Томление в соусе под крышкой',
+            stoveLevel: 1,
+            durationLabel: '7 МИН',
+            timerSeconds: 420,
+            products: ['Томатная паста • 1 ст. л.', 'Майонез • 2 ст. л.', 'Вода • 100 мл'],
+            description: 'Убавь нагрев на 1. Добавь томатную пасту, майонез, 100 мл воды, соль и перец. Перемешай, накрой крышкой и томи 7 минут до мягкости теста и густого соуса.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Подача',
+            stoveLevel: 0,
+            durationLabel: '1 МИН',
+            timerSeconds: 0,
+            products: ['Готовые пельмени в соусе'],
+            description: 'Выключай плиту и сразу раскладывай по тарелкам, поливая соусом со сковороды!',
+            photo: '',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'recipe-chicken-pasta',
+        title: 'Куриный фарш с макаронами',
+        servings: '3–4 порции',
+        totalTime: '30 мин',
+        art: 'pasta',
+        coverPhoto: '',
+        groupIds: ['grp-daily'],
+        ingredients: [
+          { name: 'Куриный фарш — 400 г', checked: false },
+          { name: 'Макароны — 300 г', checked: false },
+          { name: 'Репчатый лук — 1 шт', checked: false },
+          { name: 'Томатная паста — 1 ст. л.', checked: false },
+          { name: 'Вода для соуса — 100 мл', checked: false },
+          { name: 'Масло растительное — 2 ст. л.', checked: false },
+          { name: 'Соль, перец, паприка — по вкусу', checked: false }
+        ],
+        steps: [
+          {
+            title: 'Подготовка лука и воды',
+            stoveLevel: 3,
+            durationLabel: '5 МИН',
+            timerSeconds: 300,
+            products: ['Лук • 1 шт • мелкий кубик', 'Вода для макарон • 2 л + соль'],
+            description: 'Нарежь лук мелким кубиком. Поставь кастрюлю с подсоленной водой закипать на 3.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Варка макарон',
+            stoveLevel: 2,
+            durationLabel: '9 МИН',
+            timerSeconds: 540,
+            products: ['Макароны • 300 г'],
+            description: 'Засыпь макароны в кипящую воду (3), перемешай, переключи на 2 и вари 9 минут до готовности.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Обжарка лука и фарша',
+            stoveLevel: 2,
+            durationLabel: '10 МИН',
+            timerSeconds: 600,
+            products: ['Куриный фарш • 400 г', 'Лук • 1 шт', 'Масло • 2 ст. л.'],
+            description: 'На разогретой сковороде (2–3) обжарь лук 3 минуты, затем выложи куриный фарш и жарь ещё 7 минут, разбивая комочки лопаткой.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Тушение с пастой и специями',
+            stoveLevel: 1,
+            durationLabel: '5 МИН',
+            timerSeconds: 300,
+            products: ['Томатная паста • 1 ст. л.', 'Вода • 100 мл', 'Соль, перец, паприка'],
+            description: 'Добавь томатную пасту, специи, соль и 100 мл воды. Перемешай и потуши на 1–2 под крышкой 5 минут.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Смешивание и подача',
+            stoveLevel: 1,
+            durationLabel: '2 МИН',
+            timerSeconds: 120,
+            products: ['Отварные макароны + фарш'],
+            description: 'Слей воду с макарон, переложи их в сковороду к фаршу, тщательно перемешай и прогрей 1–2 минуты.',
+            photo: '',
+            done: false
+          }
+        ]
+      },
+      {
+        id: 'recipe-mash-chicken',
+        title: 'Пюре с куриной подливой',
+        servings: '3–4 порции',
+        totalTime: '45 мин',
+        art: 'mash',
+        coverPhoto: '',
+        groupIds: ['grp-heavy'],
+        ingredients: [
+          { name: 'Картофель — 800 г', checked: false },
+          { name: 'Куриное филе — 500 г', checked: false },
+          { name: 'Репчатый лук — 1 шт', checked: false },
+          { name: 'Мука — 1 ст. л.', checked: false },
+          { name: 'Томатная паста — 1 ст. л.', checked: false },
+          { name: 'Сметана — 2 ст. л.', checked: false },
+          { name: 'Вода для подливы — 250 мл', checked: false },
+          { name: 'Сливочное масло — 40 г, молоко/отвар — 150 мл', checked: false },
+          { name: 'Соль, перец, паприка — по вкусу', checked: false }
+        ],
+        steps: [
+          {
+            title: 'Очистка и нарезка',
+            stoveLevel: 0,
+            durationLabel: '10 МИН',
+            timerSeconds: 0,
+            products: [
+              'Картофель • 800 г • крупные куски',
+              'Куриное филе • 500 г • кубики 2×2 см',
+              'Лук • 1 шт • полукольца'
+            ],
+            description: 'Очисти картофель и нарежь крупными кусками. Куриное филе нарежь кубиками 2×2 см, а лук — полукольцами.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Варка картофеля',
+            stoveLevel: 2,
+            durationLabel: '20 МИН',
+            timerSeconds: 1200,
+            products: ['Картофель • 800 г', 'Вода + соль'],
+            description: 'Залей картофель водой, посоли, доведи до кипения на 3, затем переключи на 2 и вари 20 минут до мягкости.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Обжарка курицы с луком',
+            stoveLevel: 3,
+            durationLabel: '8 МИН',
+            timerSeconds: 480,
+            products: ['Куриное филе • 500 г', 'Лук • 1 шт'],
+            description: 'На сковороде на сильном нагреве (3) обжарь курицу 5 минут до румяности, затем добавь лук и жарь ещё 3 минуты.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Тушение куриной подливы',
+            stoveLevel: 1,
+            durationLabel: '15 МИН',
+            timerSeconds: 900,
+            products: ['Мука • 1 ст. л.', 'Паста • 1 ст. л.', 'Сметана • 2 ст. л.', 'Вода • 250 мл'],
+            description: 'Всыпь муку, перемешай, добавь томатную пасту, сметану, специи и 250 мл горячей воды. Убавь на 1 и туши под крышкой 15 минут до густоты.',
+            photo: '',
+            done: false
+          },
+          {
+            title: 'Разминание пюре и подача',
+            stoveLevel: 0,
+            durationLabel: '4 МИН',
+            timerSeconds: 0,
+            products: ['Сливочное масло • 40 г', 'Молоко/отвар • 150 мл'],
+            description: 'Слей воду с картофеля (оставив немного отвара), добавь масло и тёплое молоко/отвар. Разомни толкушкой до нежного пюре и подавай с горячей куриной подливой!',
+            photo: '',
+            done: false
+          }
+        ]
+      }
+    ];
+
+    /* ===========================================================
+       3. INDEXEDDB STORAGE (RECIPES + GROUPS)
+       =========================================================== */
+    const DB_NAME = 'ChefDeckHiBitDB';
+    const DB_VERSION = 1;
+    const STORE_RECIPES = 'recipes';
+    const STORE_GROUPS = 'groups';
+    let db = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_RECIPES)) {
+            database.createObjectStore(STORE_RECIPES, { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains(STORE_GROUPS)) {
+            database.createObjectStore(STORE_GROUPS, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function dbGetAll(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPut(storeName, item) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).put(item);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDelete(storeName, id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    /* ===========================================================
+       4. APP STATE
+       =========================================================== */
+    let recipes = [];
+    let groups = [];
+    let activeGroupId = 'ALL'; // 'ALL' or group.id
+    let currentRecipeId = null;
+    let currentRecipeTab = 'steps';
+    let currentStepIndex = 0;
+
+    let coverUploadTargetId = null;
+    let editingRecipeIdForJson = null;
+    let importSelectedGroupIds = [];
+
+    let editingGroupId = null;
+    let groupFormIcon = 'folder';
+    let groupFormColor = 'amber';
+    let assigningRecipeId = null;
+    let returnToAssignAfterGroupCreate = false;
+
+    // Multi-timer state
+    let timers = []; // { id, name, remaining, running, ringing, muted }
+    let timerInterval = null;
+    let editingTimerId = null;
+    let audioCtx = null;
+
+    /* ===========================================================
+       5. BOOTSTRAP
+       =========================================================== */
+    async function initApp() {
+      hydrateStaticIcons();
+      initBackgroundFireflies();
+      try {
+        await openDB();
+        groups = await dbGetAll(STORE_GROUPS);
+        recipes = await dbGetAll(STORE_RECIPES);
+
+        if (groups.length === 0) {
+          for (const g of INITIAL_GROUPS) await dbPut(STORE_GROUPS, g);
+          groups = await dbGetAll(STORE_GROUPS);
+        }
+        if (recipes.length === 0) {
+          for (const r of INITIAL_RECIPES) await dbPut(STORE_RECIPES, r);
+          recipes = await dbGetAll(STORE_RECIPES);
+        }
+      } catch (err) {
+        console.error('IndexedDB error:', err);
+        groups = JSON.parse(JSON.stringify(INITIAL_GROUPS));
+        recipes = JSON.parse(JSON.stringify(INITIAL_RECIPES));
+      }
+
+      renderGroupsBar();
+      renderDeck();
+      setupSwipeGestures();
+      setupFileInputs();
+    }
+
+    /* ===========================================================
+       6. BACKGROUND PIXEL FIREFLIES & CONFETTI ENGINE
+       =========================================================== */
+    function initBackgroundFireflies() {
+      const canvas = document.getElementById('bg-particles');
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const particles = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const colors = ['#F8C957', '#F29F24', '#FFFDF5', '#E57A25'];
+      for (let i = 0; i < 22; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          size: Math.random() > 0.5 ? 4 : 6,
+          vx: (Math.random() - 0.5) * 0.28,
+          vy: -0.18 - Math.random() * 0.35,
+          alpha: 0.25 + Math.random() * 0.5,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[i % colors.length]
+        });
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.phase += 0.03;
+          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+          const a = p.alpha * (0.55 + 0.45 * Math.sin(p.phase));
+          ctx.globalAlpha = a;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function launchPixelConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = window.innerWidth;
+      const h = canvas.height = window.innerHeight;
+      const colors = ['#F8C957', '#E57A25', '#D14B28', '#47A876', '#FFFDF5', '#F29F24'];
+      const pieces = [];
+
+      for (let i = 0; i < 65; i++) {
+        pieces.push({
+          x: w * 0.5 + (Math.random() - 0.5) * 140,
+          y: h * 0.38,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -6 - Math.random() * 9,
+          size: 6 + Math.floor(Math.random() * 6),
+          color: colors[i % colors.length],
+          rot: Math.random() * 6,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 95 + Math.random() * 45
+        });
+      }
+
+      let frame = 0;
+      function step() {
+        ctx.clearRect(0, 0, w, h);
+        let alive = 0;
+        pieces.forEach(p => {
+          if (p.life <= 0) return;
+          alive++;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32;
+          p.rot += p.vrot;
+          p.life--;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = Math.min(1, p.life / 25);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.strokeStyle = '#3D1E0D';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+        });
+        frame++;
+        if (alive > 0 && frame < 160) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, w, h);
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* ===========================================================
+       7. GROUPS / FOLDERS BAR & CRUD
+       =========================================================== */
+    function renderGroupsBar() {
+      const bar = document.getElementById('groups-bar');
+      const editActiveBtn = document.getElementById('btn-edit-active-group');
+
+      if (activeGroupId !== 'ALL') editActiveBtn.classList.remove('hidden');
+      else editActiveBtn.classList.add('hidden');
+
+      const allActive = activeGroupId === 'ALL';
+      let html = `
+        <button onclick="selectGroup('ALL')"
+          class="px-btn shrink-0 px-3 py-2 flex items-center gap-1.5 ${allActive ? 'bg-orangebit text-white' : 'bg-cardbg text-ink'}">
+          <span class="w-4 h-4 inline-block">${PX_ICONS.plate}</span>
+          <span class="font-pixel text-[8px]">ВСЕ</span>
+          <span class="text-[11px] font-bold px-1.5 rounded bg-ink/15">${recipes.length}</span>
+        </button>
+      `;
+
+      groups.forEach(g => {
+        const isActive = activeGroupId === g.id;
+        const count = recipes.filter(r => (r.groupIds || []).includes(g.id)).length;
+        const col = GROUP_COLORS[g.color] || GROUP_COLORS.amber;
+        const btnBg = isActive ? `${col.active} ${col.text}` : `${col.bg} text-ink`;
+        const iconSvg = PX_ICONS[g.icon] || PX_ICONS.folder;
+
+        html += `
+          <button onclick="selectGroup('${g.id}')"
+            class="px-btn shrink-0 px-3 py-2 flex items-center gap-1.5 ${btnBg}">
+            <span class="w-4 h-4 inline-block">${iconSvg}</span>
+            <span class="font-pixel text-[8px]">${escapeHtml(g.name)}</span>
+            <span class="text-[11px] font-bold px-1.5 rounded bg-ink/15">${count}</span>
+          </button>
+        `;
+      });
+
+      html += `
+        <button onclick="openCreateGroupModal()"
+          class="px-btn shrink-0 px-3 py-2 bg-parchment text-ink flex items-center gap-1">
+          <span class="w-3.5 h-3.5 inline-block">${PX_ICONS.plus}</span>
+          <span class="font-pixel text-[8px]">ГРУППА</span>
+        </button>
+      `;
+
+      bar.innerHTML = html;
+    }
+
+    function selectGroup(groupId) {
+      activeGroupId = groupId;
+      renderGroupsBar();
+      renderDeck();
+    }
+
+    function openCreateGroupModal() {
+      editingGroupId = null;
+      returnToAssignAfterGroupCreate = false;
+      groupFormIcon = 'star';
+      groupFormColor = 'amber';
+      document.getElementById('group-modal-title').textContent = 'НОВАЯ ГРУППА';
+      document.getElementById('group-input-name').value = '';
+      document.getElementById('btn-delete-group').classList.add('hidden');
+      renderGroupPickers();
+      openModal('modal-group');
+    }
+
+    function openCreateGroupFromAssign() {
+      closeModal('modal-assign-groups');
+      openCreateGroupModal();
+      returnToAssignAfterGroupCreate = true;
+    }
+
+    function openEditActiveGroupModal() {
+      const g = groups.find(x => x.id === activeGroupId);
+      if (!g) return;
+      editingGroupId = g.id;
+      returnToAssignAfterGroupCreate = false;
+      groupFormIcon = g.icon || 'folder';
+      groupFormColor = g.color || 'amber';
+      document.getElementById('group-modal-title').textContent = 'НАСТРОЙКА ГРУППЫ';
+      document.getElementById('group-input-name').value = g.name;
+      document.getElementById('btn-delete-group').classList.remove('hidden');
+      renderGroupPickers();
+      openModal('modal-group');
+    }
+
+    function renderGroupPickers() {
+      document.getElementById('group-icon-picker').innerHTML = GROUP_ICON_KEYS.map(key => `
+        <button type="button" onclick="groupFormIcon='${key}'; renderGroupPickers();"
+          class="px-btn p-2 flex items-center justify-center ${groupFormIcon === key ? 'bg-goldbit ring-2 ring-orangebit' : 'bg-parchment'}">
+          <span class="w-5 h-5 inline-block">${PX_ICONS[key]}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('group-color-picker').innerHTML = Object.entries(GROUP_COLORS).map(([key, c]) => `
+        <button type="button" onclick="groupFormColor='${key}'; renderGroupPickers();"
+          class="px-btn px-2.5 py-1.5 font-pixel text-[8px] ${c.active} ${c.text} ${groupFormColor === key ? 'ring-2 ring-ink scale-105' : 'opacity-75'}">
+          ${c.label}
+        </button>
+      `).join('');
+    }
+
+    async function saveGroupModal() {
+      const name = document.getElementById('group-input-name').value.trim();
+      if (!name) { showToast('ВВЕДИ НАЗВАНИЕ ГРУППЫ'); return; }
+
+      let newId = editingGroupId;
+      if (editingGroupId) {
+        const g = groups.find(x => x.id === editingGroupId);
+        if (g) {
+          g.name = name;
+          g.icon = groupFormIcon;
+          g.color = groupFormColor;
+          await dbPut(STORE_GROUPS, g);
+        }
+      } else {
+        newId = 'grp-' + Date.now();
+        const newGroup = { id: newId, name, icon: groupFormIcon, color: groupFormColor };
+        await dbPut(STORE_GROUPS, newGroup);
+      }
+
+      groups = await dbGetAll(STORE_GROUPS);
+      closeModal('modal-group');
+      renderGroupsBar();
+      renderDeck();
+      showToast(editingGroupId ? 'ГРУППА ОБНОВЛЕНА!' : 'ГРУППА СОЗДАНА!');
+
+      if (returnToAssignAfterGroupCreate && assigningRecipeId) {
+        const r = recipes.find(x => x.id === assigningRecipeId);
+        if (r) {
+          r.groupIds = Array.from(new Set([...(r.groupIds || []), newId]));
+          await dbPut(STORE_RECIPES, r);
+          recipes = await dbGetAll(STORE_RECIPES);
+          renderGroupsBar();
+          renderDeck();
+          if (currentRecipeId === r.id) renderRecipeBanner();
+        }
+        openAssignGroupsModal(assigningRecipeId);
+      }
+    }
+
+    async function deleteEditingGroup() {
+      if (!editingGroupId) return;
+      const targetId = editingGroupId;
+      // Unlink from all recipes without deleting recipes
+      for (const r of recipes) {
+        if ((r.groupIds || []).includes(targetId)) {
+          r.groupIds = r.groupIds.filter(id => id !== targetId);
+          await dbPut(STORE_RECIPES, r);
+        }
+      }
+      await dbDelete(STORE_GROUPS, targetId);
+      groups = await dbGetAll(STORE_GROUPS);
+      recipes = await dbGetAll(STORE_RECIPES);
+      if (activeGroupId === targetId) activeGroupId = 'ALL';
+      closeModal('modal-group');
+      renderGroupsBar();
+      renderDeck();
+      showToast('ГРУППА УДАЛЕНА (РЕЦЕПТЫ СОХРАНЕНЫ)');
+    }
+
+    /* Assign Groups Modal */
+    function openAssignGroupsModal(recipeId) {
+      const r = recipes.find(x => x.id === recipeId);
+      if (!r) return;
+      assigningRecipeId = recipeId;
+      document.getElementById('assign-recipe-name').textContent = r.title;
+      renderAssignGroupsList();
+      openModal('modal-assign-groups');
+    }
+
+    function renderAssignGroupsList() {
+      const r = recipes.find(x => x.id === assigningRecipeId);
+      if (!r) return;
+      const rGroups = r.groupIds || [];
+
+      if (groups.length === 0) {
+        document.getElementById('assign-groups-list').innerHTML =
+          `<p class="text-sm text-inksoft">Пока нет групп. Создай первую!</p>`;
+        return;
+      }
+
+      document.getElementById('assign-groups-list').innerHTML = groups.map(g => {
+        const checked = rGroups.includes(g.id);
+        const col = GROUP_COLORS[g.color] || GROUP_COLORS.amber;
+        return `
+          <button onclick="toggleRecipeGroup('${r.id}', '${g.id}')"
+            class="w-full flex items-center justify-between gap-2 p-2.5 border-[3px] border-ink rounded-md transition ${checked ? col.bg : 'bg-white'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-5 h-5 inline-block shrink-0">${PX_ICONS[g.icon] || PX_ICONS.folder}</span>
+              <span class="font-bold text-sm text-ink truncate">${escapeHtml(g.name)}</span>
+            </div>
+            <span class="w-6 h-6 border-[2px] border-ink rounded flex items-center justify-center shrink-0 ${checked ? 'bg-mintbit text-white' : 'bg-parchment text-transparent'}">
+              <span class="w-4 h-4 inline-block">${PX_ICONS.check}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function toggleRecipeGroup(recipeId, groupId) {
+      const r = recipes.find(x => x.id === recipeId);
+      if (!r) return;
+      const list = r.groupIds || [];
+      if (list.includes(groupId)) r.groupIds = list.filter(id => id !== groupId);
+      else r.groupIds = [...list, groupId];
+      await dbPut(STORE_RECIPES, r);
+      renderAssignGroupsList();
+      renderGroupsBar();
+      renderDeck();
+      if (currentRecipeId === r.id) renderRecipeBanner();
+    }
+
+    /* ===========================================================
+       8. HOME DECK VIEW (STAGGERED DEAL-IN + GROUP BADGES)
+       =========================================================== */
+    function renderDeck() {
+      const grid = document.getElementById('deck-grid');
+      const filtered = activeGroupId === 'ALL'
+        ? recipes
+        : recipes.filter(r => (r.groupIds || []).includes(activeGroupId));
+
+      const activeGroupObj = groups.find(g => g.id === activeGroupId);
+      document.getElementById('deck-section-title').textContent =
+        activeGroupObj ? activeGroupObj.name.toUpperCase() : 'ВСЕ БЛЮДА';
+
+      document.getElementById('deck-count').textContent =
+        `${filtered.length} ${pluralize(filtered.length, 'БЛЮДО', 'БЛЮДА', 'БЛЮД')}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full hibit-panel p-6 text-center space-y-3">
+            <div class="w-20 h-14 mx-auto">${DISH_ARTS.generic}</div>
+            <p class="font-pixel text-[10px] text-ink">В ЭТОЙ ПАПКЕ ПУСТО</p>
+            <p class="text-sm text-inksoft">Добавь новый рецепт или привяжи существующие через кнопку «Группы».</p>
+            ${activeGroupId !== 'ALL' ? `
+              <button onclick="selectGroup('ALL')" class="px-btn bg-goldbit text-ink px-4 py-2 font-pixel text-[9px]">
+                ПОКАЗАТЬ ВСЕ БЛЮДА
+              </button>
+            ` : `
+              <button onclick="openImportModal()" class="px-btn bg-orangebit text-white px-4 py-2.5 font-pixel text-[9px]">
+                + ДОБАВИТЬ РЕЦЕПТ
+              </button>
+            `}
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((r, index) => {
+        const totalSteps = (r.steps || []).length;
+        const doneSteps = (r.steps || []).filter(s => s.done).length;
+        const artSvg = DISH_ARTS[r.art] || DISH_ARTS.generic;
+        const delayMs = Math.min(index * 70, 420);
+
+        const coverContent = r.coverPhoto
+          ? `<img src="${r.coverPhoto}" alt="${escapeHtml(r.title)}" class="w-full h-full object-cover" />`
+          : `<div class="w-full h-full bg-gradient-to-b from-honey to-parchment flex items-center justify-center p-2">${artSvg}</div>`;
+
+        const groupBadgesHtml = (r.groupIds || [])
+          .map(gid => groups.find(g => g.id === gid))
+          .filter(Boolean)
+          .map(g => {
+            const col = GROUP_COLORS[g.color] || GROUP_COLORS.amber;
+            return `
+              <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border-[2px] border-ink text-[10px] font-bold ${col.badge}">
+                <span class="w-3 h-3 inline-block">${PX_ICONS[g.icon] || PX_ICONS.folder}</span>
+                <span>${escapeHtml(g.name)}</span>
+              </span>
+            `;
+          }).join('');
+
+        return `
+          <div onclick="openRecipe('${r.id}')" style="animation-delay: ${delayMs}ms;"
+            class="deck-card cursor-pointer flex flex-col overflow-hidden">
+            <!-- 16:10 Cover Area -->
+            <div class="relative w-full aspect-[16/10] border-b-[3px] border-ink overflow-hidden bg-parchment">
+              ${coverContent}
+
+              <!-- Top-Right Cover Photo Camera & Delete -->
+              <div class="absolute top-2 right-2 z-10 flex items-center gap-1">
+                <button onclick="event.stopPropagation(); triggerCoverPhotoUpload('${r.id}')" title="Фото обложки"
+                  class="px-btn bg-goldbit text-ink p-1.5 flex items-center justify-center">
+                  <span class="w-4 h-4 inline-block">${PX_ICONS.camera}</span>
+                </button>
+                ${r.coverPhoto ? `
+                  <button onclick="event.stopPropagation(); deleteCoverPhoto('${r.id}')" title="Удалить фото"
+                    class="px-btn bg-terrabit text-white px-2 py-1 font-pixel text-[8px]">
+                    ✕
+                  </button>
+                ` : ''}
+              </div>
+
+              <!-- Top-Left Delete Recipe -->
+              <button onclick="event.stopPropagation(); confirmDeleteRecipe('${r.id}')" title="Удалить рецепт"
+                class="absolute top-2 left-2 z-10 px-btn bg-cardbg text-ink p-1.5 flex items-center justify-center">
+                <span class="w-3.5 h-3.5 inline-block">${PX_ICONS.trash}</span>
+              </button>
+
+              <!-- Bottom-Left Cards Count -->
+              <div class="absolute bottom-2 left-2 bg-ink text-goldbit border-2 border-goldbit rounded px-2 py-0.5 font-pixel text-[8px]">
+                ${totalSteps} ${pluralize(totalSteps, 'КАРТА', 'КАРТЫ', 'КАРТ')}
+              </div>
+
+              <!-- Bottom-Right Quick Groups Button -->
+              <button onclick="event.stopPropagation(); openAssignGroupsModal('${r.id}')" title="Назначить группы"
+                class="absolute bottom-2 right-2 z-10 px-btn bg-cardbg text-ink px-2 py-1 font-pixel text-[7px] flex items-center gap-1">
+                <span class="w-3 h-3 inline-block">${PX_ICONS.folder}</span>
+                <span>ГРУППЫ</span>
+              </button>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+              <div class="space-y-1.5">
+                <h3 class="font-pixel text-[10px] leading-relaxed text-ink">${escapeHtml(r.title)}</h3>
+                ${groupBadgesHtml ? `<div class="flex flex-wrap gap-1">${groupBadgesHtml}</div>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold text-inksoft pt-1">
+                <span class="bg-parchment border-2 border-ink rounded px-1.5 py-0.5">${escapeHtml(r.servings || '2 порции')}</span>
+                <span class="bg-parchment border-2 border-ink rounded px-1.5 py-0.5">${escapeHtml(r.totalTime || '30 мин')}</span>
+                ${doneSteps > 0 ? `<span class="bg-mintbit text-white border-2 border-ink rounded px-1.5 py-0.5">${doneSteps}/${totalSteps} ✓</span>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showDeckView() {
+      currentRecipeId = null;
+      document.getElementById('view-recipe').classList.add('hidden');
+      document.getElementById('view-deck').classList.remove('hidden');
+      renderGroupsBar();
+      renderDeck();
+    }
+
+    /* ===========================================================
+       9. RECIPE VIEW (BANNER + INGREDIENTS + 3D STEP CARDS)
+       =========================================================== */
+    function getCurrentRecipe() {
+      return recipes.find(r => r.id === currentRecipeId);
+    }
+
+    function openRecipe(id) {
+      currentRecipeId = id;
+      currentStepIndex = 0;
+      document.getElementById('view-deck').classList.add('hidden');
+      document.getElementById('view-recipe').classList.remove('hidden');
+      renderRecipeBanner();
+      switchRecipeTab('steps');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderRecipeBanner() {
+      const r = getCurrentRecipe();
+      if (!r) return;
+      document.getElementById('recipe-header-title').textContent = r.title;
+      document.getElementById('recipe-header-meta').textContent = `${r.servings || ''} • ${r.totalTime || ''}`;
+
+      const img = document.getElementById('recipe-banner-img');
+      const art = document.getElementById('recipe-banner-art');
+      const delBtn = document.getElementById('btn-del-banner-cover');
+
+      if (r.coverPhoto) {
+        img.src = r.coverPhoto;
+        img.classList.remove('hidden');
+        art.classList.add('hidden');
+        delBtn.classList.remove('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        art.classList.remove('hidden');
+        art.innerHTML = DISH_ARTS[r.art] || DISH_ARTS.generic;
+        delBtn.classList.add('hidden');
+      }
+
+      // Group mini-badges on banner
+      const badges = (r.groupIds || [])
+        .map(gid => groups.find(g => g.id === gid))
+        .filter(Boolean)
+        .map(g => {
+          const col = GROUP_COLORS[g.color] || GROUP_COLORS.amber;
+          return `
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border-[2px] border-ink text-[10px] font-bold shadow-[0_2px_0_#3D1E0D] ${col.badge}">
+              <span class="w-3 h-3 inline-block">${PX_ICONS[g.icon] || PX_ICONS.folder}</span>
+              <span>${escapeHtml(g.name)}</span>
+            </span>
+          `;
+        }).join('');
+      document.getElementById('recipe-banner-groups').innerHTML = badges;
+    }
+
+    function switchRecipeTab(tab) {
+      currentRecipeTab = tab;
+      const btnIng = document.getElementById('tab-btn-ingredients');
+      const btnSteps = document.getElementById('tab-btn-steps');
+      const panelIng = document.getElementById('tab-panel-ingredients');
+      const panelSteps = document.getElementById('tab-panel-steps');
+
+      if (tab === 'ingredients') {
+        btnIng.className = 'py-2.5 px-2 font-pixel text-[9px] border-r-[3px] border-ink flex items-center justify-center gap-1.5 bg-goldbit text-ink';
+        btnSteps.className = 'py-2.5 px-2 font-pixel text-[9px] flex items-center justify-center gap-1.5 bg-parchment text-inksoft';
+        panelIng.classList.remove('hidden');
+        panelSteps.classList.add('hidden');
+        renderIngredientsList();
+      } else {
+        btnSteps.className = 'py-2.5 px-2 font-pixel text-[9px] flex items-center justify-center gap-1.5 bg-goldbit text-ink';
+        btnIng.className = 'py-2.5 px-2 font-pixel text-[9px] border-r-[3px] border-ink flex items-center justify-center gap-1.5 bg-parchment text-inksoft';
+        panelSteps.classList.remove('hidden');
+        panelIng.classList.add('hidden');
+        renderCurrentStep('next');
+      }
+    }
+
+    function renderIngredientsList() {
+      const r = getCurrentRecipe();
+      if (!r) return;
+      const ings = r.ingredients || [];
+      const checkedCount = ings.filter(i => i.checked).length;
+      const pct = ings.length ? Math.round((checkedCount / ings.length) * 100) : 0;
+
+      document.getElementById('ing-progress').textContent = `${checkedCount}/${ings.length}`;
+      document.getElementById('ing-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('ingredients-list').innerHTML = ings.map((ing, idx) => `
+        <li onclick="toggleIngredient(${idx})"
+          class="flex items-center gap-3 p-2.5 border-[3px] border-ink rounded-md cursor-pointer transition-all duration-200 ${ing.checked ? 'bg-mintbit/20 text-inksoft line-through opacity-75 scale-[0.99]' : 'bg-white text-ink shadow-[0_2px_0_#3D1E0D]'}">
+          <span class="w-6 h-6 border-[2px] border-ink rounded flex items-center justify-center shrink-0 transition-colors ${ing.checked ? 'bg-mintbit text-white' : 'bg-parchment text-transparent'}">
+            <span class="w-4 h-4 inline-block">${PX_ICONS.check}</span>
+          </span>
+          <span class="text-base font-semibold leading-snug">${escapeHtml(ing.name)}</span>
+        </li>
+      `).join('');
+    }
+
+    async function toggleIngredient(idx) {
+      const r = getCurrentRecipe();
+      if (!r) return;
+      r.ingredients[idx].checked = !r.ingredients[idx].checked;
+      await dbPut(STORE_RECIPES, r);
+      renderIngredientsList();
+    }
+
+    function renderCurrentStep(animDir = 'none') {
+      const recipe = getCurrentRecipe();
+      if (!recipe || !recipe.steps || recipe.steps.length === 0) return;
+
+      const steps = recipe.steps;
+      if (currentStepIndex < 0) currentStepIndex = 0;
+      if (currentStepIndex >= steps.length) currentStepIndex = steps.length - 1;
+      const step = steps[currentStepIndex];
+
+      // Progress Header
+      document.getElementById('step-progress-text').textContent = `КАРТА ${currentStepIndex + 1} / ${steps.length}`;
+      const doneCount = steps.filter(s => s.done).length;
+      document.getElementById('step-done-count').textContent = `ГОТОВО: ${doneCount}`;
+
+      // Clickable Step Squares
+      document.getElementById('step-dots').innerHTML = steps.map((s, idx) => {
+        const isActive = idx === currentStepIndex;
+        let cls = 'bg-parchment text-ink';
+        if (isActive) cls = 'bg-orangebit text-white -translate-y-0.5 shadow-[0_3px_0_#3D1E0D]';
+        else if (s.done) cls = 'bg-mintbit text-white';
+        return `
+          <button onclick="goToStep(${idx})"
+            class="shrink-0 w-7 h-7 border-[2px] border-ink rounded font-pixel text-[9px] flex items-center justify-center transition ${cls}">
+            ${s.done && !isActive ? '✓' : idx + 1}
+          </button>
+        `;
+      }).join('');
+
+      // 3D Flip + Golden Foil Shine Sweep
+      const cardEl = document.getElementById('step-card');
+      cardEl.classList.remove('anim-next', 'anim-prev', 'foil-sweep');
+      if (animDir === 'next' || animDir === 'prev') {
+        void cardEl.offsetWidth;
+        cardEl.classList.add(animDir === 'next' ? 'anim-next' : 'anim-prev', 'foil-sweep');
+      }
+
+      // Header
+      document.getElementById('card-step-badge').textContent = `КАРТА #${currentStepIndex + 1}`;
+      document.getElementById('card-step-title').textContent = step.title;
+
+      const doneBtn = document.getElementById('btn-toggle-done');
+      doneBtn.className = step.done
+        ? 'px-btn shrink-0 px-2.5 py-2 font-pixel text-[8px] flex items-center gap-1 bg-mintbit text-white'
+        : 'px-btn shrink-0 px-2.5 py-2 font-pixel text-[8px] flex items-center gap-1 bg-parchment text-ink';
+
+      // Photo or 32-bit Art
+      const imgEl = document.getElementById('card-step-img');
+      const placeholderEl = document.getElementById('card-step-placeholder');
+      const photoControls = document.getElementById('card-photo-controls');
+
+      if (step.photo) {
+        imgEl.src = step.photo;
+        imgEl.classList.remove('hidden');
+        placeholderEl.classList.add('hidden');
+        photoControls.classList.remove('hidden');
+      } else {
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        placeholderEl.classList.remove('hidden');
+        photoControls.classList.add('hidden');
+        document.getElementById('card-step-art').innerHTML = DISH_ARTS[recipe.art] || DISH_ARTS.generic;
+      }
+
+      // Time Badge
+      const timeBadge = document.getElementById('badge-time');
+      if (step.durationLabel) {
+        timeBadge.classList.remove('hidden');
+        document.getElementById('badge-time-text').textContent = step.durationLabel;
+      } else {
+        timeBadge.classList.add('hidden');
+      }
+
+      // Animated Circular Stove Medallion (IDEAL 0, 1, 2, 3)
+      const level = Number(step.stoveLevel) || 0;
+      const stoveStyles = {
+        0: { bg: 'bg-slate-500 text-white', heat: '', label: 'ПОДГОТ', icon: PX_ICONS.knife },
+        1: { bg: 'bg-goldbit text-ink', heat: 'heat-1', label: 'СЛАБЫЙ', icon: PX_ICONS.fire },
+        2: { bg: 'bg-orangebit text-white', heat: 'heat-2', label: 'СРЕДН', icon: PX_ICONS.fire },
+        3: { bg: 'bg-terrabit text-white', heat: 'heat-3', label: 'МАКС', icon: PX_ICONS.fire }
+      };
+      const st = stoveStyles[level] || stoveStyles[0];
+      const stoveEl = document.getElementById('badge-stove');
+      stoveEl.className = `stove-medallion absolute -bottom-6 right-2.5 z-10 w-[68px] h-[68px] flex flex-col items-center justify-center leading-none ${st.bg} ${st.heat}`;
+      document.getElementById('badge-stove-icon').innerHTML = st.icon;
+      document.getElementById('badge-stove-num').textContent = level;
+      document.getElementById('badge-stove-label').textContent = st.label;
+
+      // Products Tags
+      const prodWrap = document.getElementById('card-products-wrap');
+      if (step.products && step.products.length > 0) {
+        prodWrap.classList.remove('hidden');
+        prodWrap.innerHTML = step.products.map(p => `
+          <div class="inline-flex items-center gap-1.5 bg-cardbg border-2 border-ink rounded px-2 py-1 text-xs sm:text-sm font-bold text-ink shadow-[0_2px_0_#3D1E0D]">
+            <span class="w-3.5 h-3.5 shrink-0">${PX_ICONS.knife}</span>
+            <span>${escapeHtml(p)}</span>
+          </div>
+        `).join('');
+      } else {
+        prodWrap.classList.add('hidden');
+        prodWrap.innerHTML = '';
+      }
+
+      // Description
+      document.getElementById('card-step-desc').textContent = step.description || '';
+
+      // Timer Button
+      const timerWrap = document.getElementById('card-timer-wrap');
+      if (step.timerSeconds && step.timerSeconds > 0) {
+        timerWrap.classList.remove('hidden');
+        document.getElementById('btn-start-step-timer-text').textContent =
+          `ЗАПУСТИТЬ ${formatTime(step.timerSeconds)}`;
+      } else {
+        timerWrap.classList.add('hidden');
+      }
+
+      // Nav Buttons
+      document.getElementById('btn-prev-step').disabled = currentStepIndex === 0;
+      const nextBtn = document.getElementById('btn-next-step');
+      if (currentStepIndex === steps.length - 1) {
+        nextBtn.className = 'px-btn bg-mintbit text-white py-3.5 px-3 font-pixel text-[10px] flex items-center justify-center gap-2';
+        nextBtn.innerHTML = `<span>ГОТОВО!</span><span class="w-4 h-4 inline-block">${PX_ICONS.check}</span>`;
+      } else {
+        nextBtn.className = 'px-btn bg-orangebit text-white py-3.5 px-3 font-pixel text-[10px] flex items-center justify-center gap-2';
+        nextBtn.innerHTML = `<span>ДАЛЕЕ</span><span class="w-4 h-4 inline-block">${PX_ICONS.arrowRight}</span>`;
+      }
+    }
+
+    function goToStep(idx) {
+      const dir = idx > currentStepIndex ? 'next' : (idx < currentStepIndex ? 'prev' : 'none');
+      currentStepIndex = idx;
+      renderCurrentStep(dir);
+    }
+
+    function prevStep() {
+      if (currentStepIndex > 0) {
+        currentStepIndex--;
+        renderCurrentStep('prev');
+      }
+    }
+
+    async function nextStep() {
+      const r = getCurrentRecipe();
+      if (!r) return;
+      if (currentStepIndex < r.steps.length - 1) {
+        currentStepIndex++;
+        renderCurrentStep('next');
+      } else {
+        r.steps[currentStepIndex].done = true;
+        await dbPut(STORE_RECIPES, r);
+        openVictoryModal(r.title);
+      }
+    }
+
+    async function toggleCurrentStepDone() {
+      const r = getCurrentRecipe();
+      if (!r) return;
+      r.steps[currentStepIndex].done = !r.steps[currentStepIndex].done;
+      await dbPut(STORE_RECIPES, r);
+      renderCurrentStep('none');
+    }
+
+    /* ===========================================================
+       10. SWIPE GESTURES
+       =========================================================== */
+    function setupSwipeGestures() {
+      const zone = document.getElementById('card-touch-zone');
+      let startX = 0, startY = 0;
+      zone.addEventListener('touchstart', (e) => {
+        startX = e.changedTouches[0].screenX;
+        startY = e.changedTouches[0].screenY;
+      }, { passive: true });
+      zone.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].screenX - startX;
+        const dy = e.changedTouches[0].screenY - startY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          if (dx < 0) nextStep();
+          else prevStep();
+        }
+      }, { passive: true });
+    }
+
+    /* ===========================================================
+       11. PHOTO UPLOAD, CANVAS COMPRESSION (720px, 0.78) & DELETE
+       =========================================================== */
+    function triggerStepPhotoUpload() {
+      document.getElementById('input-step-photo').click();
+    }
+
+    function triggerCoverPhotoUpload(recipeId) {
+      coverUploadTargetId = recipeId;
+      document.getElementById('input-cover-photo').click();
+    }
+
+    async function deleteCoverPhoto(recipeId) {
+      const r = recipes.find(x => x.id === recipeId);
+      if (!r) return;
+      r.coverPhoto = '';
+      await dbPut(STORE_RECIPES, r);
+      if (currentRecipeId === recipeId) renderRecipeBanner();
+      renderDeck();
+      showToast('ФОТО ОБЛОЖКИ УДАЛЕНО');
+    }
+
+    async function deleteCurrentStepPhoto() {
+      const r = getCurrentRecipe();
+      if (!r) return;
+      r.steps[currentStepIndex].photo = '';
+      await dbPut(STORE_RECIPES, r);
+      renderCurrentStep('none');
+      showToast('ФОТО ШАГА УДАЛЕНО');
+    }
+
+    function compressImageFile(file, maxSize = 720, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+            else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setupFileInputs() {
+      document.getElementById('input-step-photo').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageFile(file);
+          const r = getCurrentRecipe();
+          if (r) {
+            r.steps[currentStepIndex].photo = dataUrl;
+            await dbPut(STORE_RECIPES, r);
+            renderCurrentStep('none');
+            showToast('ФОТО ШАГА СОХРАНЕНО!');
+          }
+        } catch (err) {
+          showToast('ОШИБКА ЗАГРУЗКИ ФОТО');
+        }
+        e.target.value = '';
+      });
+
+      document.getElementById('input-cover-photo').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file || !coverUploadTargetId) return;
+        try {
+          const dataUrl = await compressImageFile(file);
+          const r = recipes.find(x => x.id === coverUploadTargetId);
+          if (r) {
+            r.coverPhoto = dataUrl;
+            await dbPut(STORE_RECIPES, r);
+            if (currentRecipeId === r.id) renderRecipeBanner();
+            renderDeck();
+            showToast('ОБЛОЖКА ОБНОВЛЕНА!');
+          }
+        } catch (err) {
+          showToast('ОШИБКА ЗАГРУЗКИ ОБЛОЖКИ');
+        }
+        e.target.value = '';
+        coverUploadTargetId = null;
+      });
+
+      document.getElementById('input-backup-file').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (Array.isArray(parsed)) {
+            for (const r of parsed) {
+              if (r.id && r.title && Array.isArray(r.steps)) await dbPut(STORE_RECIPES, r);
+            }
+          } else if (parsed && Array.isArray(parsed.recipes)) {
+            if (Array.isArray(parsed.groups)) {
+              for (const g of parsed.groups) {
+                if (g.id && g.name) await dbPut(STORE_GROUPS, g);
+              }
+            }
+            for (const r of parsed.recipes) {
+              if (r.id && r.title && Array.isArray(r.steps)) await dbPut(STORE_RECIPES, r);
+            }
+          } else {
+            throw new Error('Неверный формат');
+          }
+          groups = await dbGetAll(STORE_GROUPS);
+          recipes = await dbGetAll(STORE_RECIPES);
+          renderGroupsBar();
+          renderDeck();
+          closeModal('modal-backup');
+          showToast('БЭКАП ЗАГРУЖЕН!');
+        } catch (err) {
+          showToast('ОШИБКА ФАЙЛА БЭКАПА');
+        }
+        e.target.value = '';
+      });
+    }
+
+    /* ===========================================================
+       12. FLOATING MULTI-TIMER + 16/32-BIT SYNTH MELODY
+       =========================================================== */
+    function startCurrentStepTimer() {
+      const r = getCurrentRecipe();
+      if (!r) return;
+      const step = r.steps[currentStepIndex];
+      if (!step || !step.timerSeconds) return;
+      const shortName = r.title.split(' ')[0];
+      addTimer(`${shortName}: ${step.title}`, step.timerSeconds);
+      showToast('ТАЙМЕР ЗАПУЩЕН!');
+    }
+
+    function addTimer(name, seconds) {
+      timers.push({
+        id: 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        name: name || 'Таймер',
+        remaining: Math.max(1, Math.floor(seconds)),
+        running: true,
+        ringing: false
+      });
+      ensureTimerLoop();
+      renderFloatingTimers();
+    }
+
+    function ensureTimerLoop() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        let changed = false;
+        timers.forEach(t => {
+          if (t.running && t.remaining > 0) {
+            t.remaining--;
+            changed = true;
+            if (t.remaining === 0) {
+              t.running = false;
+              t.ringing = true;
+              playRPGFanfare();
+              launchPixelConfetti();
+              if (navigator.vibrate) {
+                try { navigator.vibrate([250, 120, 250, 120, 400]); } catch (_) {}
+              }
+            }
+          }
+        });
+        if (changed) renderFloatingTimers();
+        if (timers.length === 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }, 1000);
+    }
+
+    /* Pleasant 16/32-bit layered RPG fanfare (Web Audio API) */
+    function playRPGFanfare() {
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const notes = [
+          { f: 523.25, t: 0.00, d: 0.12 }, // C5
+          { f: 659.25, t: 0.12, d: 0.12 }, // E5
+          { f: 783.99, t: 0.24, d: 0.12 }, // G5
+          { f: 1046.5, t: 0.36, d: 0.28 }, // C6
+          { f: 783.99, t: 0.66, d: 0.12 }, // G5
+          { f: 1046.5, t: 0.78, d: 0.42 }  // C6
+        ];
+        const now = audioCtx.currentTime;
+        notes.forEach(n => {
+          // Warm triangle lead + crisp square overtone
+          ['triangle', 'square'].forEach((type, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(n.f, now + n.t);
+            const vol = idx === 0 ? 0.14 : 0.045;
+            gain.gain.setValueAtTime(vol, now + n.t);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + n.t);
+            osc.stop(now + n.t + n.d + 0.02);
+          });
+        });
+      } catch (e) {
+        console.warn('Audio error:', e);
+      }
+    }
+
+    function toggleTimerPause(id) {
+      const t = timers.find(x => x.id === id);
+      if (!t) return;
+      if (t.ringing) { removeTimer(id); return; }
+      t.running = !t.running;
+      renderFloatingTimers();
+    }
+
+    function adjustTimer(id, delta) {
+      const t = timers.find(x => x.id === id);
+      if (!t) return;
+      t.ringing = false;
+      t.remaining = Math.max(0, t.remaining + delta);
+      if (t.remaining > 0 && !t.running) t.running = true;
+      renderFloatingTimers();
+    }
+
+    function removeTimer(id) {
+      timers = timers.filter(x => x.id !== id);
+      renderFloatingTimers();
+    }
+
+    function renderFloatingTimers() {
+      const bar = document.getElementById('floating-timer-bar');
+      const list = document.getElementById('timer-list');
+      const spacer = document.getElementById('timer-spacer');
+
+      if (timers.length === 0) {
+        bar.classList.add('hidden');
+        spacer.style.height = '0px';
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      list.innerHTML = timers.map(t => `
+        <div class="${t.ringing ? 'timer-ringing' : 'bg-ink text-cardbg'} border-[3px] border-goldbit rounded-md shadow-[0_4px_0_#3D1E0D] px-2.5 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="text-[11px] font-bold ${t.ringing ? 'text-current' : 'text-goldbit'} truncate">${escapeHtml(t.name)}</div>
+            <button onclick="openEditTimerModal('${t.id}')" title="Изменить время"
+              class="font-pixel text-[13px] tracking-wider hover:underline text-left mt-0.5">
+              ${t.ringing ? 'ГОТОВО!' : formatTime(t.remaining)}
+            </button>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            ${t.ringing ? `
+              <button onclick="removeTimer('${t.id}')" class="px-btn bg-mintbit text-white px-3 py-1.5 font-pixel text-[9px]">ОК</button>
+            ` : `
+              <button onclick="adjustTimer('${t.id}', -60)" class="px-btn bg-parchment text-ink px-1.5 py-1.5 font-pixel text-[8px]">-1М</button>
+              <button onclick="adjustTimer('${t.id}', 60)" class="px-btn bg-parchment text-ink px-1.5 py-1.5 font-pixel text-[8px]">+1М</button>
+              <button onclick="toggleTimerPause('${t.id}')" class="px-btn bg-goldbit text-ink px-2 py-1.5 font-pixel text-[9px]">
+                ${t.running ? '||' : '▶'}
+              </button>
+              <button onclick="removeTimer('${t.id}')" class="px-btn bg-terrabit text-white px-2 py-1.5 font-pixel text-[9px]">✕</button>
+            `}
+          </div>
+        </div>
+      `).join('');
+
+      requestAnimationFrame(() => {
+        spacer.style.height = (bar.offsetHeight + 6) + 'px';
+      });
+    }
+
+    function openCustomTimerModal() {
+      editingTimerId = null;
+      document.getElementById('timer-modal-title').textContent = 'НОВЫЙ ТАЙМЕР';
+      document.getElementById('timer-input-name').value = 'Таймер';
+      document.getElementById('timer-input-min').value = 10;
+      document.getElementById('timer-input-sec').value = 0;
+      openModal('modal-timer');
+    }
+
+    function openEditTimerModal(id) {
+      const t = timers.find(x => x.id === id);
+      if (!t) return;
+      editingTimerId = id;
+      document.getElementById('timer-modal-title').textContent = 'ИЗМЕНИТЬ ТАЙМЕР';
+      document.getElementById('timer-input-name').value = t.name;
+      document.getElementById('timer-input-min').value = Math.floor(t.remaining / 60);
+      document.getElementById('timer-input-sec').value = t.remaining % 60;
+      openModal('modal-timer');
+    }
+
+    function submitTimerModal() {
+      const name = document.getElementById('timer-input-name').value.trim() || 'Таймер';
+      const mins = Math.max(0, parseInt(document.getElementById('timer-input-min').value, 10) || 0);
+      const secs = Math.max(0, Math.min(59, parseInt(document.getElementById('timer-input-sec').value, 10) || 0));
+      const total = mins * 60 + secs;
+      if (total <= 0) { showToast('УКАЖИ ВРЕМЯ > 0'); return; }
+
+      if (editingTimerId) {
+        const t = timers.find(x => x.id === editingTimerId);
+        if (t) { t.name = name; t.remaining = total; t.ringing = false; t.running = true; }
+        renderFloatingTimers();
+      } else {
+        addTimer(name, total);
+      }
+      closeModal('modal-timer');
+    }
+
+    /* ===========================================================
+       13. JSON IMPORT / EDIT & FULL BACKUP
+       =========================================================== */
+    function openImportModal() {
+      editingRecipeIdForJson = null;
+      importSelectedGroupIds = activeGroupId !== 'ALL' ? [activeGroupId] : [];
+      document.getElementById('import-modal-title').textContent = 'ИМПОРТ РЕЦЕПТА (JSON)';
+      document.getElementById('import-json-input').value = '';
+      document.getElementById('import-error').classList.add('hidden');
+      document.getElementById('import-groups-section').classList.remove('hidden');
+      renderImportGroupChips();
+      openModal('modal-import');
+    }
+
+    function openEditRecipeJsonModal() {
+      const r = getCurrentRecipe();
+      if (!r) return;
+      editingRecipeIdForJson = r.id;
+      importSelectedGroupIds = [...(r.groupIds || [])];
+      document.getElementById('import-modal-title').textContent = 'РЕДАКТИРОВАТЬ JSON';
+      const copy = JSON.parse(JSON.stringify(r));
+      copy.coverPhoto = copy.coverPhoto ? '[СОХРАНЕННОЕ_ФОТО]' : '';
+      copy.steps.forEach(s => { if (s.photo) s.photo = '[СОХРАНЕННОЕ_ФОТО]'; });
+      document.getElementById('import-json-input').value = JSON.stringify(copy, null, 2);
+      document.getElementById('import-error').classList.add('hidden');
+      document.getElementById('import-groups-section').classList.remove('hidden');
+      renderImportGroupChips();
+      openModal('modal-import');
+    }
+
+    function renderImportGroupChips() {
+      const wrap = document.getElementById('import-groups-chips');
+      wrap.innerHTML = groups.map(g => {
+        const sel = importSelectedGroupIds.includes(g.id);
+        const col = GROUP_COLORS[g.color] || GROUP_COLORS.amber;
+        return `
+          <button type="button" onclick="toggleImportGroup('${g.id}')"
+            class="px-btn px-2 py-1 text-xs font-bold flex items-center gap-1 ${sel ? col.active + ' ' + col.text : 'bg-parchment text-ink opacity-70'}">
+            <span class="w-3.5 h-3.5 inline-block">${PX_ICONS[g.icon] || PX_ICONS.folder}</span>
+            <span>${escapeHtml(g.name)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleImportGroup(gid) {
+      if (importSelectedGroupIds.includes(gid)) {
+        importSelectedGroupIds = importSelectedGroupIds.filter(x => x !== gid);
+      } else {
+        importSelectedGroupIds.push(gid);
+      }
+      renderImportGroupChips();
+    }
+
+    async function pasteFromClipboardAndPreview() {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById('import-json-input').value = text;
+        showToast('ВСТАВЛЕНО ИЗ БУФЕРА');
+      } catch (e) {
+        showToast('ВСТАВЬ ТЕКСТ ВРУЧНУЮ');
+      }
+    }
+
+    function fillSampleJson() {
+      const sample = {
+        title: "Омлет с сыром",
+        servings: "2 порции",
+        totalTime: "10 мин",
+        art: "generic",
+        ingredients: ["Яйца — 4 шт", "Молоко — 50 мл", "Сыр — 50 г", "Соль по вкусу"],
+        steps: [
+          {
+            title: "Взбить яйца",
+            stoveLevel: 0,
+            durationLabel: "2 МИН",
+            timerSeconds: 0,
+            products: ["Яйца • 4 шт", "Молоко • 50 мл"],
+            description: "Смешай яйца с молоком и солью вилкой до однородности."
+          },
+          {
+            title: "Жарка под крышкой",
+            stoveLevel: 2,
+            durationLabel: "6 МИН",
+            timerSeconds: 360,
+            products: ["Сыр • 50 г • тёртый"],
+            description: "Вылей смесь на сковороду, посыпь сыром и готовь под крышкой на 2."
+          }
+        ]
+      };
+      document.getElementById('import-json-input').value = JSON.stringify(sample, null, 2);
+    }
+
+    function normalizeRecipeObject(data, existing = null) {
+      if (!data.title || typeof data.title !== 'string') {
+        throw new Error('Нужно поле "title" (название блюда).');
+      }
+      if (!Array.isArray(data.steps) || data.steps.length === 0) {
+        throw new Error('Нужен массив "steps" (минимум 1 шаг).');
+      }
+
+      const ingredients = (data.ingredients || []).map(item =>
+        typeof item === 'string'
+          ? { name: item, checked: false }
+          : { name: item.name || String(item), checked: Boolean(item.checked) }
+      );
+
+      const steps = data.steps.map((s, idx) => {
+        let photo = s.photo || '';
+        if (photo === '[СОХРАНЕННОЕ_ФОТО]' && existing && existing.steps[idx]) {
+          photo = existing.steps[idx].photo || '';
+        }
+        return {
+          title: s.title || `Шаг ${idx + 1}`,
+          stoveLevel: Number(s.stoveLevel) || 0,
+          durationLabel: s.durationLabel || (s.timerSeconds ? `${Math.round(s.timerSeconds / 60)} МИН` : ''),
+          timerSeconds: Number(s.timerSeconds) || 0,
+          products: Array.isArray(s.products) ? s.products : [],
+          description: s.description || '',
+          photo,
+          done: Boolean(s.done)
+        };
+      });
+
+      let coverPhoto = data.coverPhoto || '';
+      if (coverPhoto === '[СОХРАНЕННОЕ_ФОТО]' && existing) {
+        coverPhoto = existing.coverPhoto || '';
+      }
+
+      const groupIds = Array.from(new Set([
+        ...(Array.isArray(data.groupIds) ? data.groupIds : []),
+        ...importSelectedGroupIds
+      ]));
+
+      return {
+        id: existing ? existing.id : ('recipe-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5)),
+        title: data.title.trim(),
+        servings: data.servings || '2 порции',
+        totalTime: data.totalTime || '30 мин',
+        art: data.art || 'generic',
+        coverPhoto,
+        groupIds,
+        ingredients,
+        steps
+      };
+    }
+
+    async function saveImportedRecipe() {
+      const raw = document.getElementById('import-json-input').value.trim();
+      const errEl = document.getElementById('import-error');
+      errEl.classList.add('hidden');
+
+      try {
+        if (!raw) throw new Error('Поле пустое.');
+        const parsed = JSON.parse(raw);
+
+        if (Array.isArray(parsed)) {
+          for (const item of parsed) {
+            await dbPut(STORE_RECIPES, normalizeRecipeObject(item, null));
+          }
+          recipes = await dbGetAll(STORE_RECIPES);
+          closeModal('modal-import');
+          renderGroupsBar();
+          renderDeck();
+          showToast(`ДОБАВЛЕНО: ${parsed.length}`);
+        } else {
+          const existing = editingRecipeIdForJson ? recipes.find(r => r.id === editingRecipeIdForJson) : null;
+          const obj = normalizeRecipeObject(parsed, existing);
+          await dbPut(STORE_RECIPES, obj);
+          recipes = await dbGetAll(STORE_RECIPES);
+          closeModal('modal-import');
+          renderGroupsBar();
+          if (existing && currentRecipeId === existing.id) {
+            renderRecipeBanner();
+            renderCurrentStep('none');
+            showToast('РЕЦЕПТ ОБНОВЛЁН!');
+          } else {
+            renderDeck();
+            showToast('РЕЦЕПТ ДОБАВЛЕН!');
+          }
+        }
+      } catch (err) {
+        errEl.textContent = 'ОШИБКА JSON: ' + err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function openBackupModal() { openModal('modal-backup'); }
+
+    function exportFullBackup() {
+      const payload = { version: 2, groups, recipes };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chef-deck-32bit-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('БЭКАП СКАЧАН!');
+    }
+
+    function confirmResetDefaults() {
+      closeModal('modal-backup');
+      document.getElementById('confirm-art').innerHTML = PX_ICONS.pot;
+      document.getElementById('confirm-title').textContent = 'ВОССТАНОВИТЬ БАЗУ?';
+      document.getElementById('confirm-text').textContent = 'Будут заново добавлены 4 базовых рецепта и 3 стартовые группы (твои остальные данные останутся).';
+      document.getElementById('confirm-cancel-btn').classList.remove('hidden');
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = 'ДА';
+      okBtn.className = 'flex-1 px-btn bg-orangebit text-white py-2.5 font-pixel text-[9px]';
+      okBtn.onclick = async () => {
+        for (const g of INITIAL_GROUPS) await dbPut(STORE_GROUPS, g);
+        for (const r of INITIAL_RECIPES) await dbPut(STORE_RECIPES, r);
+        groups = await dbGetAll(STORE_GROUPS);
+        recipes = await dbGetAll(STORE_RECIPES);
+        closeModal('modal-confirm');
+        renderGroupsBar();
+        renderDeck();
+        showToast('БАЗОВЫЕ БЛЮДА ВОССТАНОВЛЕНЫ');
+      };
+      openModal('modal-confirm');
+    }
+
+    /* ===========================================================
+       14. DELETE & VICTORY MODALS
+       =========================================================== */
+    function confirmDeleteRecipe(id) {
+      const r = recipes.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('confirm-art').innerHTML = PX_ICONS.trash;
+      document.getElementById('confirm-title').textContent = 'УДАЛИТЬ РЕЦЕПТ?';
+      document.getElementById('confirm-text').textContent = `«${r.title}» и все его фото будут удалены из колоды.`;
+      document.getElementById('confirm-cancel-btn').classList.remove('hidden');
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = 'УДАЛИТЬ';
+      okBtn.className = 'flex-1 px-btn bg-terrabit text-white py-2.5 font-pixel text-[9px]';
+      okBtn.onclick = async () => {
+        await dbDelete(STORE_RECIPES, id);
+        recipes = await dbGetAll(STORE_RECIPES);
+        closeModal('modal-confirm');
+        renderGroupsBar();
+        renderDeck();
+        showToast('РЕЦЕПТ УДАЛЁН');
+      };
+      openModal('modal-confirm');
+    }
+
+    function openVictoryModal(title) {
+      playRPGFanfare();
+      launchPixelConfetti();
+      document.getElementById('confirm-art').innerHTML = PX_ICONS.trophy;
+      document.getElementById('confirm-title').textContent = 'БЛЮДО ГОТОВО!';
+      document.getElementById('confirm-text').textContent = `Приятного аппетита! Все карты рецепта «${title}» пройдены.`;
+      document.getElementById('confirm-cancel-btn').classList.add('hidden');
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = 'В КОЛОДУ';
+      okBtn.className = 'flex-1 px-btn bg-mintbit text-white py-2.5 font-pixel text-[9px]';
+      okBtn.onclick = () => {
+        closeModal('modal-confirm');
+        showDeckView();
+      };
+      openModal('modal-confirm');
+    }
+
+    /* ===========================================================
+       15. HELPERS
+       =========================================================== */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function formatTime(totalSeconds) {
+      const m = Math.floor(totalSeconds / 60);
+      const s = totalSeconds % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function pluralize(n, one, few, many) {
+      const mod10 = n % 10, mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return one;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+      return many;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2100);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
