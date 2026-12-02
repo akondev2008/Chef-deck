@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <rect width="16" height="16" fill="#1c120c"/>
+  <rect x="1" y="1" width="14" height="14" fill="none" stroke="#d97706" stroke-width="1"/>
+  <!-- Пар -->
+  <rect x="5" y="2" width="1" height="2" fill="#fde68a"/>
+  <rect x="8" y="2" width="1" height="2" fill="#fef3c7"/>
+  <rect x="10" y="3" width="1" height="1" fill="#fde68a"/>
+  <!-- Крышка -->
+  <rect x="7" y="4" width="2" height="1" fill="#f59e0b"/>
+  <rect x="4" y="5" width="8" height="1" fill="#fbbf24"/>
+  <!-- Кастрюля и ручки -->
+  <rect x="2" y="7" width="1" height="1" fill="#d97706"/>
+  <rect x="13" y="7" width="1" height="1" fill="#d97706"/>
+  <rect x="3" y="6" width="10" height="5" fill="#92400e"/>
+  <rect x="4" y="7" width="8" height="3" fill="#b45309"/>
+  <rect x="5" y="7" width="2" height="2" fill="#f59e0b"/>
+  <!-- Огонь -->
+  <rect x="4" y="12" width="8" height="2" fill="#dc2626"/>
+  <rect x="5" y="12" width="6" height="1" fill="#f97316"/>
+  <rect x="7" y="12" width="2" height="1" fill="#facc15"/>
+</svg>
